@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    {% if user_type == "customer" %}
+        <title>Care Management System</title>
+    {% endif %}
+    {% if user_type == "caretaker" %}
+        <title>Requested Care Management System</title>
+    {% endif %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/care_request.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <!-- Same head content as index.html -->
+    <style>table tr:nth-child(even){background-color: white;}
+        table tr:nth-child(odd){background-color: white;}
+        .date-container {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .date-container label {
+          margin-right: 10px; /* Adjust the spacing between the label and input */
+        }
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            text-align: center;
+            line-height: 100vh;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .component {
+            opacity: 0; /* Initially hidden */
+            transform: translateY(20px); /* Initially positioned slightly below */
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out; /* Add transition for transform property */
+        }
+
+        .fade-in {
+            opacity: 1; /* Fully visible */
+            transform: translateY(0); /* Reset position */
+            animation: fadeIn 1s; /* Add animation */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+</style>
+    <script type="text/javascript">
+        function preventBack(){
+             // window.history.forward();
+            if (!document.cookie.includes("loggedIn=true")){
+                // window.location.reload();
+                location.reload(true);
+            }
+        };
+        document.addEventListener("DOMContentLoaded", function() {
+            const components = document.querySelectorAll(".component");
+            components.forEach((component, index) => {
+                setTimeout(() => {
+                    component.classList.add("fade-in");
+                }, 100 * index); // Adjust the delay for each component
+            });
+        });
+    </script>
+</head>
+<body>
+    {% if user_type == "customer" %}
+    <p style="display:none;" id="caretaker_details">{{ caretakers_details }}</p>
+
+        <div id="myNav" class="overlay">
+          <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+          <div class="overlay-content">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/customer_profile">Profile</a>
+            <a href="/logout">Logout</a>
+            <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+            <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+          </div>
+        </div>
+
+    <div class="care-container care-form dashboard_form">
+        <span style="font-size:25px;cursor:pointer;width: 30px;position: absolute;margin: 25px 0px 0px 6px;" onclick="openNav()">&#9776;</span>
+        <h2>Request Actions</h2>
+        <button style="background:#6498d3;" class="component" onclick="window.open('/request_creation_page','_self')">Create Request</button>
+<!--        <a style="color:white;" href="/request_creation_page"><button style="background:#6498d3;">Create Request</button></a>-->
+        <p></p>
+        <button onclick="openEditRequestForm()" class="component" >Edit Request</button>
+        <p></p>
+        <button style="background:#d55636;" onclick="confirmdelete()" class="component">Delete Request</button>
+    </div>
+
+    <div class="care-container care-form dashboard_form">
+        <h2 class="component">Request Status</h2>
+        <p><label class="component" style="color: blue;">Status: Requested</label></p>
+        <table class="component" border = 1>
+            <tr>
+               <th style="background-color: #0c76e7d1;">Req No</th>
+               <th style="background-color: #0c76e7d1;">Care Date</th>
+                <th style="background-color: #0c76e7d1;">Care Giver Name</th>
+               <th style="background-color: #0c76e7d1;">Edit / Delete Request</th>
+            </tr>
+        {% if customer_req_requested %}
+            {% for value in customer_req_requested %}
+                <tr style="text-align:center;">
+                    <td> {{ value[0] }} </td>
+                    <td> {{ value[2] }} </td>
+                    <td> {{ value[4] }} </td>
+                    <td>
+                        <p style="margin:0px;">
+                            <input type="radio" id="req_{{ value[0] }}" name="request_selection" /></p>
+                        <label style="font-size:13px; padding:0px;" for="req_{{ value[0] }}">Edit / Delete</label>
+                    </td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <p class="component">No <b style="color:blue;">Requested</b> History records found</p>
+            </tr>
+        {% endif %}
+        </table>
+        <p></p>
+        <p><label class="component" style="color: Green;">Status: Accepted</label></p>
+        <table class="component" border = 1>
+            <tr style="text-align:center;">
+               <th>Req No</th>
+               <th>Care Date</th>
+                <th>Care Giver Name</th>
+                <th>Care Location</th>
+            </tr>
+            {% if customer_req_approved %}
+                {% for val in customer_req_approved %}
+                <tr style="text-align:center;">
+                    <td> {{ val[0] }} </td>
+                    <td> {{ val[2] }} </td>
+                    <td> {{ val[4] }} </td>
+                    <td> {{ val[3].capitalize() }} </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <p class="component">No <b style="color:green;">Approved</b> History records found</p>
+                </tr>
+            {% endif %}
+        </table>
+        <p></p>
+        <p><label class="component" style="color: red;">Status: Declined</label></p>
+        <table class="component" border = 1>
+            <tr>
+               <th style="background-color: #bd2d0bd9;">Req No</th>
+               <th style="background-color: #bd2d0bd9;">Care Date</th>
+                <th style="background-color: #bd2d0bd9;">Care Giver Name</th>
+                <th style="background-color: #bd2d0bd9;">Care Location</th>
+            </tr>
+            {% if customer_req_declined %}
+                {% for val in customer_req_declined %}
+                <tr style="text-align:center;">
+                    <td> {{ val[0] }} </td>
+                    <td> {{ val[2] }} </td>
+                    <td> {{ val[4] }} </td>
+                    <td> {{ val[3].capitalize() }} </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <p class="component">No <b style="color:red;">Declined</b> History records found</p>
+                </tr>
+            {% endif %}
+        </table>
+        <!-- You can display more request statuses here dynamically based on your data -->
+    </div>
+
+    <!-- Edit Request Form Modal -->
+    <div id="editRequestModal" class="modal">
+        <div class="modal-content care-container">
+            <span class="close" onclick="closeEditRequestForm()">&times;</span>
+            <header>
+            <nav>
+                <h2 style="text-align:center">Edit Request</h2>
+            </nav>
+            </header>
+            <form id="edit_form" class="care-form">
+                <p id="edited_request_message"></p>
+                <table border = 1 style="text-align:-webkit-auto;font-size:15px;">
+                <tr><td>
+                    <label for="viewrequestNo">Req No</label>
+                    </td>
+                    <td>
+                    <label id="viewrequestNo"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcaredate">Care Service Date</label>
+                    </td>
+                    <td>
+                    <label id="viewcaredate"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcaregiverSelection">Caregiver Selection</label>
+                    </td>
+                    <td>
+                    <label id="viewcaregiverSelection"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcaregiverSalary">Caregiver Salary</label>
+                    </td>
+                    <td>
+                    <label id="viewcaregiverSalary"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewserviceLocation">Care Service Location</label>
+                    </td>
+                    <td>
+                    <label id="viewserviceLocation"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcontactNumber">Contact Number</label>
+                    </td>
+                    <td>
+                    <label id="viewcontactNumber"></label>
+                    </td>
+                </tr>
+                </table>
+                <p></p>
+                <label for="viewserviceLocation">Edit Care Service Location</label>
+                <select style="background:white;" id="editserviceLocation" name="serviceLocation" required>
+                    {% for value in all_locations %}
+                        {% for val in value %}
+                        <option value="{{ val }}">
+                            {{ val }}
+                        </option>
+                        {% endfor %}
+                    {% endfor %}
+                </select>
+                <label for="contactNumber">Edit Contact Number</label>
+                <input type="tel" id="editcontactNumber" name="contactNumber" maxlength="10" required><br>
+                <button type="button" id="editForm" onclick="submitEdit()">Edit Request</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loader" class="overlay loader">Processing...</div>
+            <div id="content" class="overlay hidden">
+                <!-- Your content goes here -->
+        </div>
+    <script>
+        function show_creation_form(){
+            var elems = document.querySelectorAll("[class*='dashboard_form']");
+            for(var i=0; i < elems.length; i++){
+                elems[i].style.opacity = '0'; // Set opacity to 0 for fade-out effect
+                elems[i].style.display = 'none';
+            }
+            var ele = document.querySelector("[id='request_creation']");
+            ele.style.opacity = '1'; // Set opacity to 1 for fade-in effect
+            ele.style.display = 'block'; // After fade-out, show the div
+        }
+
+        // const caretakers = JSON.parse(document.getElementById("care_requests").innerText);
+
+    // Old request creation steps start
+    setTimeout(function(){document.getElementById("caretaker_details").remove();},400);
+    const caretakers = JSON.parse(document.getElementById("caretaker_details").innerText);
+
+    </script>
+    </div>
+    </div>
+    </div>
+    <script>
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+
+        // Function to open the Edit Request form modal
+        function openEditRequestForm() {
+            var modal = document.getElementById("editRequestModal");
+            var edit_radio = document.querySelectorAll('[name="request_selection"]');
+            document.body.style.overflow = 'hidden';
+            var edit_id = "";
+            for(var i = 0;i < edit_radio.length; i++){
+                if(edit_radio[i].checked == true){
+                    edit_id = edit_radio[i].id.split("req_")[1];
+                    break;
+                }
+            }
+            var data = {"requestId": edit_id};
+            var xhr = new XMLHttpRequest();
+          xhr.open("POST", "/get_caregiver_data", true);
+          xhr.setRequestHeader("Content-Type", "application/json");
+          showLoader();
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+              form_msg = document.getElementById("edited_request_message");
+              if (xhr.status === 200) {
+                  response = JSON.parse(xhr.responseText);
+                  document.getElementById("viewrequestNo").innerText = response["data"][0];
+                  document.getElementById("viewcaredate").innerText = response["data"][2];
+                  document.getElementById("viewserviceLocation").innerText = response["data"][3];
+                  document.getElementById("viewcaregiverSelection").innerText = response["data"][4];
+                  document.getElementById("viewcaregiverSalary").innerText = response["data"][5];
+                  document.getElementById("viewcontactNumber").innerText = response["data"][6];
+                    form_msg.textContent = "Request Fetched Successfully";
+                    form_msg.style.color = "green";
+                    hideLoader(); // Hide the loader
+                    setTimeout(function() {
+                      form_msg.textContent = "";
+                    }, 3000);
+              } else {
+                form_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                form_msg.style.color = "red";
+                hideLoader(); // Hide the loader
+                setTimeout(function() {
+                  form_msg.textContent = "";
+                }, 5000);
+              }
+            }
+          };
+          xhr.send(JSON.stringify(data));
+
+        modal.style.display = "block";
+        }
+
+        // Function to close the Edit Request form modal
+        function closeEditRequestForm() {
+            var modal = document.getElementById("editRequestModal");
+            document.getElementById("edit_form").reset();
+            var editcontactNumber = document.getElementById("editcontactNumber");
+            editcontactNumber.value = "";
+            var editserviceLocation = document.getElementById("editserviceLocation");
+            editserviceLocation.selectedIndex = 0;
+            modal.style.display = "none";
+            document.getElementById("viewrequestNo").innerText = "";
+            document.getElementById("viewcaredate").innerText = "";
+            document.getElementById("viewserviceLocation").innerText = "";
+            document.getElementById("viewcaregiverSelection").innerText = "";
+            document.getElementById("viewcaregiverSalary").innerText = "";
+            document.getElementById("viewcontactNumber").innerText = "";
+            document.body.style.overflow = 'auto';
+        }
+
+    function submitEdit(){
+        var edit_radio = document.querySelectorAll('[name="request_selection"]');
+            var edit_id = "";
+            for(var i = 0;i < edit_radio.length; i++){
+                if(edit_radio[i].checked == true){
+                    edit_id = edit_radio[i].id.split("req_")[1];
+                    break;
+                }
+            }
+        var editserviceLocation = document.getElementById("editserviceLocation").value;
+        var editcontactNumber = document.getElementById("editcontactNumber").value;
+        var data = {"requestId": edit_id, "editserviceLocation":editserviceLocation,
+        "editcontactNumber":editcontactNumber};
+        var xhr = new XMLHttpRequest();
+          xhr.open("POST", "/edit_submit", true);
+          xhr.setRequestHeader("Content-Type", "application/json");
+          showLoader();
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+              form_msg = document.getElementById("edited_request_message");
+              if (xhr.status === 200) {
+                form_msg.textContent = "Request Modified successfully";
+                form_msg.style.color = "green";
+                a = document.querySelector('[id="editRequestModal"]');
+                a.scrollTo(0,0);
+                document.getElementById("edit_form").reset();
+                hideLoader(); // Hide the loader
+                setTimeout(function() {
+                  form_msg.textContent = "";
+                  var editcontactNumber = document.getElementById("editcontactNumber");
+                  editcontactNumber = "";
+                  var editserviceLocation = document.getElementById("editserviceLocation");
+                    editserviceLocation.selectedIndex = 0;
+                  closeEditRequestForm();
+                }, 2000);
+              } else {
+                form_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                form_msg.style.color = "red";
+                hideLoader(); // Hide the loader
+                setTimeout(function() {
+                  form_msg.textContent = "";
+                }, 5000);
+              }
+
+            }
+          };
+          xhr.send(JSON.stringify(data));
+    }
+
+    function confirmdelete() {
+          var del_radio = document.querySelectorAll('[name="request_selection"]');
+            var del_id = "";
+            showLoader();
+            for(var i = 0;i < del_radio.length; i++){
+                if(del_radio[i].checked == true){
+                    del_id = del_radio[i].id.split("req_")[1];
+                    break;
+                }
+            }
+          del_link = "/delete_request/" + del_id;
+          var confirmation = confirm("Do you want to Delete this Request ?");
+          if (confirmation) {
+            window.open(del_link, "_self");
+          }
+          else {
+            hideLoader(); // Hide the loader
+          }
+    }
+
+    var today = new Date().toISOString().split('T')[0];
+    var dates = document.querySelectorAll("input[type='date']");
+    for(var i=0; i<dates.length; i++){
+            dates[i].setAttribute("min",today);
+        }
+
+    var rad_btn = document.querySelector('[name="request_selection"]');
+    if(rad_btn){
+        rad_btn.click();
+    }else{
+            var edit_btn = document.querySelector('[onclick="openEditRequestForm()"]');
+            var del_btn = document.querySelector('[onclick="confirmdelete()"]');
+            edit_btn.disabled = true;
+            edit_btn.style.backgroundColor = "grey";
+            del_btn.disabled = true;
+            del_btn.style.backgroundColor = "grey";
+    }
+    </script>
+{% endif %}
+
+{% if user_type == "caretaker" %}
+    <div id="myNav" class="overlay">
+          <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+          <div class="overlay-content">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/caretaker_profile">Profile</a>
+            <a href="/logout">Logout</a>
+            <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+          <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+          </div>
+    </div>
+
+    <div class="care-container care-form">
+        <span style="font-size:25px;cursor:pointer;width: 30px;position: absolute;margin: 25px 0px 0px 6px;" onclick="openNav()">&#9776;</span>
+            <header>
+            <nav>
+                <h2 style="text-align:center">Request Actions</h2>
+            </nav>
+            </header>
+        <p></p>
+        <button class="component" onclick="openEditRequestForm()">Edit Request</button>
+        <p></p>
+        <button class="component" style="background:#6498d3;" id="multi_app" onclick="multienable()">Bulk Actions ON</button>
+        <p></p>
+        <button class="component" style="display:none;" id="bulk_app" onclick="multiapproval()">Bulk Approval</button>
+        <p></p>
+        <button class="component" style="display:none;" id="bulk_disapp" onclick="multidisapproval()">Bulk Dis-Approval</button>
+        <p id="bulk_action_msg"></p>
+        <p><label class="component" style="color: blue;">Status: Requested</label></p>
+        <table class="component">
+        <tr>
+            <th style="background-color: #0c76e7d1;">Req No</th>
+            <th style="background-color: #0c76e7d1;">Care Date</th>
+            <th style="background-color: #0c76e7d1;">Care Location</th>
+            <th style="background-color: #0c76e7d1;">Customer Mail-ID</th>
+            <th style="background-color: #0c76e7d1;">Edit Request</th>
+        </tr>
+    {% if care_requests %}
+        {% for value in care_requests %}
+            <tr style="text-align:center;">
+                <td> {{ value[0] }}</td>
+                <td> {{ value[2] }} </td>
+                <td> {{ value[3].capitalize() }} </td>
+                <td> {{ value[1] }} </td>
+                <td>
+                    <p style="margin:0px;">
+                        <input type="radio" id="req_{{ value[0] }}" name="request_selection" />
+                        <input type="checkbox" style="display:none;" name="check_selection_{{ value[0] }}" value="req_id_{{ value[0] }}">
+                    </p>
+                    <label style="font-size:13px;" for="req_{{ value[0] }}">Edit</label>
+                </td>
+            </tr>
+        {% endfor %}
+        {% else %}
+            <tr>
+                <p class="component">No <b style="color: blue;">Requested</b> History records found</p>
+            </tr>
+        {% endif %}
+          </table>
+        <p></p>
+        <p><label class="component" style="color: Green;">Status: Approved</label></p>
+        <table class="component">
+                <tr>
+                   <th>Req No</th>
+                   <th>Care Date</th>
+                    <th>Care Location</th>
+                    <th>Customer Mail-ID</th>
+                </tr>
+                {% if caretaker_approved_req %}
+                    {% for value in caretaker_approved_req %}
+                        <tr style="text-align:center;">
+                            <td> {{ value[0] }} </td>
+                            <td> {{ value[2] }} </td>
+                            <td> {{ value[3].capitalize() }} </td>
+                            <td> {{ value[1] }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                <tr>
+                    <p class="component">No <b style="color:Green;">Approved</b> History records found</p>
+                </tr>
+                {% endif %}
+            </table>
+            <p></p>
+            <p><label class="component" style="color: #bd2d0bd9;">Status: Declined</label></p>
+            <table class="component">
+            <tr>
+                <th style="background-color: #bd2d0bd9;">Req No</th>
+                <th style="background-color: #bd2d0bd9;">Care Date</th>
+                <th style="background-color: #bd2d0bd9;">Care Location</th>
+                <th style="background-color: #bd2d0bd9;">Customer Mail-ID</th>
+            </tr>
+        {% if caretaker_declined_req %}
+            {% for value in caretaker_declined_req %}
+                <tr style="text-align:center;">
+                    <td> {{ value[0] }} </td>
+                    <td> {{ value[2] }} </td>
+                    <td> {{ value[3].capitalize() }} </td>
+                    <td> {{ value[1] }}</td>
+                </tr>
+            {% endfor %}
+        {% else %}
+                <tr>
+                    <p class="component">No <b style="color:red;">Declined</b> History records found</p>
+                </tr>
+        {% endif %}
+              </table>
+    </div>
+
+    <div id="loader" class="overlay loader">Loading...</div>
+        <div id="content" class="overlay hidden">
+            <!-- Your content goes here -->
+    </div>
+    <!-- Edit Request Form Modal -->
+    <div id="editRequestModal" class="modal">
+        <div class="modal-content care-container">
+            <span class="close" onclick="closeEditRequestForm()">&times;</span>
+            <header>
+            <nav>
+                <h2 style="text-align:center">Edit Request</h2>
+            </nav>
+            </header>
+            <form id="edit_form" class="care-form">
+                <p id="edited_request_message"></p>
+                <table border = 1 style="text-align:-webkit-auto;font-size:15px;">
+                <tr><td>
+                    <label for="viewrequestNo">Req No</label>
+                    </td>
+                    <td>
+                    <label id="viewrequestNo"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcaredate">Care Service Date</label>
+                    </td>
+                    <td>
+                    <label id="viewcaredate"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcustomername">Customer Official Name</label>
+                    </td>
+                    <td>
+                    <label id="viewcustomername"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcarerole">Care role</label>
+                    </td>
+                    <td>
+                    <label id="viewcarerole"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcaregiverSalary">Caregiver Salary</label>
+                    </td>
+                    <td>
+                    <label id="viewcaregiverSalary"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewserviceLocation">Care Service Location</label>
+                    </td>
+                    <td>
+                    <label id="viewserviceLocation"></label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                    <label for="viewcontactNumber">Contact Number</label>
+                    </td>
+                    <td>
+                    <label id="viewcontactNumber"></label>
+                    </td>
+                </tr>
+                </table>
+                <p></p>
+                <label for="requestaction">Request Action</label>
+                <select id="requestaction" style="background:white;" name="requestaction" required>
+                    <option value="APPROVED">APPROVE</option>
+                    <option value="DECLINED">DECLINE</option>
+                </select>
+                <button type="button" id="editForm" onclick="submitEdit()">Edit Request</button>
+            </form>
+            <p></p>
+            <div id="create_request_div" style="display:none;">
+                <div id="myNav" class="overlay">
+                  <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+                  <div class="overlay-content">
+                      <ul>
+                      <li>
+                      <a href="/dashboard">Dashboard</a>
+                      <a href="/profile">Profile</a>
+                      <a href="/logout">Logout</a>
+                      <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+                      <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+                      </li>
+                      </ul>
+                </div>
+            </div>
+<!--        <p style="display:none;" id="caretaker_details">{{ caretakers_details }}</p>-->
+            </div>
+        </div>
+    </div>
+    <script>
+
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+
+        function multienable(){
+            var mapp = document.getElementById("multi_app");
+            var app = document.getElementById("bulk_app");
+            var disapp = document.getElementById("bulk_disapp");
+            app.style.display = "initial";
+            disapp.style.display = "initial";
+
+            var chks = document.querySelectorAll("input[type='checkbox']");
+            for(var i=0; i<chks.length; i++){
+                chks[i].style.display = "initial";
+                chks[i].checked = false;
+            }
+            mapp.innerText = "Bulk Actions OFF";
+            mapp.style.background = "#e0291b";
+            mapp.setAttribute("onclick","multidisable()");
+        }
+
+        function multidisable(){
+            var mapp = document.getElementById("multi_app");
+            var app = document.getElementById("bulk_app");
+            var disapp = document.getElementById("bulk_disapp");
+            app.style.display = "none";
+            disapp.style.display = "none";
+
+            var chks = document.querySelectorAll("input[type='checkbox']");
+            for(var i=0; i<chks.length; i++){
+                chks[i].style.display = "none";
+                chks[i].checked = false;
+            }
+            mapp.style.background = "#6498d3";
+            mapp.setAttribute("onclick","multienable()");
+            mapp.innerText = "Bulk Actions ON";
+        }
+
+        function multiapproval(){
+            var chks = document.querySelectorAll("input[type='checkbox']");
+            var ids = [];
+            var chk_status = false;
+            for(var i=0; i<chks.length; i++){
+                if(chks[i].checked == true){
+                    chk_status = true;
+                    break;
+                }
+            }
+            if(chk_status == true){
+                for(var i=0; i<chks.length; i++){
+                    if(chks[i].checked == true){
+                        var id = chks[i].value.split("req_id_")[1];
+                        if(!ids.includes(id)){
+                            ids.push(chks[i].value.split("req_id_")[1]);
+                        }
+                    }
+                }
+           }
+           else{
+                alert("Kindly check the records for Bulk Approval");
+           }
+            if(chk_status == true){
+                var data = {"requestIds": ids};
+                var confirmation;
+                confirmation = confirm("Bulk Approval of Requests will Decline all other requests of same DATE\nCannot Undo this Action.\nKindly confirm ?");
+                if (confirmation) {
+                      var xhr = new XMLHttpRequest();
+                      xhr.open("POST", "/bulk_approval", true);
+                      xhr.setRequestHeader("Content-Type", "application/json");
+                      xhr.onreadystatechange = function() {
+                        if (xhr.readyState === XMLHttpRequest.DONE) {
+                          act_msg = document.getElementById("bulk_action_msg");
+                          if (xhr.status === 200) {
+                            act_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                            act_msg.style.color = "green";
+                            setTimeout(function() {
+                              window.location.reload();
+                            }, 2000);
+                          } else {
+                            act_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                            act_msg.style.color = "red";
+                            setTimeout(function() {
+                              act_msg.textContent = "";
+                            }, 3000);
+                          }
+                      }
+                    };
+                    xhr.send(JSON.stringify(data));
+                }
+            }
+       }
+
+       function multidisapproval(){
+            var chks = document.querySelectorAll("input[type='checkbox']");
+            var ids = [];
+            var req_ok = true;
+            var chk_status = false;
+            for(var i=0; i<chks.length; i++){
+                if(chks[i].checked == true){
+                    chk_status = true;
+                    break;
+                }
+            }
+            if(chk_status == true){
+                for(var i=0; i<chks.length; i++){
+                    if(chks[i].checked == true){
+                        var id = chks[i].value.split("req_id_")[1];
+                        if(!ids.includes(id)){
+                            ids.push(chks[i].value.split("req_id_")[1]);
+                        }
+                    }
+                }
+           }
+           else{
+                alert("Kindly check the records for Bulk Decline");
+           }
+            if(req_ok == true && chk_status == true){
+                var data = {"requestIds": ids};
+                var confirmation;
+                confirmation = confirm("Do you want to initiate Bulk Decline of Requests.\nKindly confirm ?");
+                if (confirmation) {
+                      var xhr = new XMLHttpRequest();
+                      xhr.open("POST", "/bulk_disapproval", true);
+                      xhr.setRequestHeader("Content-Type", "application/json");
+                      xhr.onreadystatechange = function() {
+                        if (xhr.readyState === XMLHttpRequest.DONE) {
+                          act_msg = document.getElementById("bulk_action_msg");
+                          if (xhr.status === 200) {
+                            act_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                            act_msg.style.color = "green";
+                            setTimeout(function() {
+                              window.location.reload();
+                            }, 2000);
+                          } else {
+                            act_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                            act_msg.style.color = "red";
+                            setTimeout(function() {
+                              act_msg.textContent = "";
+                            }, 3000);
+                          }
+                      }
+                    };
+                    xhr.send(JSON.stringify(data));
+                }
+            }
+       }
+
+        // Function to open the Edit Request form modal
+                function openEditRequestForm() {
+                    var modal = document.getElementById("editRequestModal");
+                    var edit_radio = document.querySelectorAll('[name="request_selection"]');
+                    document.body.style.overflow = 'hidden';
+                    var edit_id = "";
+                    for(var i = 0;i < edit_radio.length; i++){
+                        if(edit_radio[i].checked == true){
+                            edit_id = edit_radio[i].id.split("req_")[1];
+                            break;
+                        }
+                    }
+                    var data = {"requestId": edit_id};
+                    var xhr = new XMLHttpRequest();
+                  xhr.open("POST", "/get_care_request", true);
+                  xhr.setRequestHeader("Content-Type", "application/json");
+                  xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.DONE) {
+                      form_msg = document.getElementById("edited_request_message");
+                      if (xhr.status === 200) {
+                          response = JSON.parse(xhr.responseText);
+                          document.getElementById("viewrequestNo").innerText = response["data"][0];
+                          document.getElementById("viewcaredate").innerText = response["data"][2];
+                         document.getElementById("viewcustomername").innerText = response["customer_name"];
+                          document.getElementById("viewserviceLocation").innerText = response["data"][3];
+                          document.getElementById("viewcaregiverSalary").innerText = response["data"][5];
+                          document.getElementById("viewcontactNumber").innerText = response["data"][6];
+                          document.getElementById("viewcarerole").innerText = response["data"][9];
+                            form_msg.textContent = "Request Fetched Successfully";
+                            form_msg.style.color = "green";
+                            setTimeout(function() {
+                              form_msg.textContent = "";
+                            }, 3000);
+                      } else {
+                        form_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                        form_msg.style.color = "red";
+                        setTimeout(function() {
+                          form_msg.textContent = "";
+                        }, 5000);
+                      }
+                    }
+                  };
+                  xhr.send(JSON.stringify(data));
+
+                modal.style.display = "block";
+                }
+
+            // Function to close the Edit Request form modal
+            function closeEditRequestForm() {
+                var modal = document.getElementById("editRequestModal");
+                document.getElementById("edit_form").reset();
+                var requestaction = document.getElementById("requestaction");
+                requestaction.selectedIndex = 0;
+                modal.style.display = "none";
+                document.getElementById("viewrequestNo").innerText = "";
+                document.getElementById("viewcaredate").innerText = "";
+                document.getElementById("viewserviceLocation").innerText = "";
+                document.getElementById("viewcustomername").innerText = "";
+                document.getElementById("viewcaregiverSalary").innerText = "";
+                document.getElementById("viewcontactNumber").innerText = "";
+                document.getElementById("viewcarerole").innerText = "";
+                document.body.style.overflow = 'auto';
+            }
+
+        function submitEdit(){
+            var edit_radio = document.querySelectorAll('[name="request_selection"]');
+                var edit_id = "";
+                for(var i = 0;i < edit_radio.length; i++){
+                    if(edit_radio[i].checked == true){
+                        edit_id = edit_radio[i].id.split("req_")[1];
+                        break;
+                    }
+                }
+            var request_action = document.getElementById("requestaction").value;
+            var data = {"requestId": edit_id, "request_action":request_action};
+            var confirmation;
+            if(request_action == "APPROVED"){
+                confirmation = confirm("Approving this Request will Decline other requests\nCannot Undo this Action.\nKindly confirm ?");
+            } else {
+                confirmation = confirm("Are you sure you want to Decline this Request ?");
+            }
+            if (confirmation) {
+                var xhr = new XMLHttpRequest();
+                  xhr.open("POST", "/request_actions", true);
+                  xhr.setRequestHeader("Content-Type", "application/json");
+                  xhr.onreadystatechange = function() {
+                    if (xhr.readyState === XMLHttpRequest.DONE) {
+                      form_msg = document.getElementById("edited_request_message");
+                      if (xhr.status === 200) {
+                        form_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                        form_msg.style.color = "green";
+                        a = document.querySelector('[id="editRequestModal"]');
+                        a.scrollTo(0,0);
+                        document.getElementById("edit_form").reset();
+                        setTimeout(function() {
+                          form_msg.textContent = "";
+                          // closeEditRequestForm();
+                          window.location.reload();
+                        }, 2000);
+                      } else {
+                        form_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                        form_msg.style.color = "red";
+                        setTimeout(function() {
+                          form_msg.textContent = "";
+                        }, 5000);
+                      }
+                  }
+                };
+                xhr.send(JSON.stringify(data));
+            }
+        }
+        var rad_btn = document.querySelector('[name="request_selection"]');
+        if(rad_btn){
+            rad_btn.click();
+        } else {
+            var edit_btn = document.querySelector('[onclick="openEditRequestForm()"]');
+            var multi_app = document.getElementById('multi_app');
+            edit_btn.disabled = true;
+            edit_btn.style.backgroundColor = "grey";
+            multi_app.disabled = true;
+            multi_app.style.backgroundColor = "grey";
+        }
+    </script>
+    {% endif %}
+    <script>
+        function openNav() {
+              document.getElementById("myNav").style.width = "100%";
+        }
+
+        function closeNav() {
+          document.getElementById("myNav").style.width = "0%";
+        }
+
+        const loader = document.getElementById('loader');
+        const content = document.getElementById('content');
+        // Function to show the loader
+
+        function showLoader() {
+            loader.style.display = 'block';
+            content.style.display = 'none';
+        }
+
+        // Function to hide the loader
+        function hideLoader() {
+            loader.style.display = 'none';
+            content.style.display = 'block';
+        }
+
+    </script>
+    <!-- Same script imports as index.html -->
+
+</body>
+</html>

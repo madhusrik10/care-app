@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <!-- Add Bootstrap CSS link -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login-style.css') }}">
+<!--    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">-->
+    <script>
+        // JavaScript code
+        document.addEventListener("DOMContentLoaded", function () {
+            const passwordField = document.getElementById("password");
+            const confirmField = document.getElementById("confirm_password");
+            const messageField = document.getElementById("message");
+
+            function checkPasswords() {
+                const password = passwordField.value;
+                const confirm = confirmField.value;
+
+                if (password === confirm) {
+                    messageField.textContent = "";
+                } else {
+                    messageField.textContent = "Password do not match";
+                }
+            }
+            passwordField.addEventListener("input", checkPasswords);
+            confirmField.addEventListener("input", checkPasswords);
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputElements = document.querySelectorAll('input');
+
+            // Loop through each input element and set autocomplete to "off"
+            inputElements.forEach(function (input) {
+                input.setAttribute('autocomplete', 'off');
+            });
+        });
+
+        function viewpopup(){
+            var modal = document.getElementById("myModal");
+
+            // Get the <span> element that closes the modal
+            var span = document.getElementsByClassName("close")[0];
+
+            // When the user clicks on <span> (x), close the modal
+            span.onclick = function() {
+              modal.style.display = "none";
+            }
+
+            // When the user clicks anywhere outside of the modal, close it
+            window.onclick = function(event) {
+              if (event.target == modal) {
+                modal.style.display = "none";
+              }
+            }
+        }
+    </script>
+    <style>
+
+        /* The Modal (background) */
+        .modal {
+          display: none; /* Hidden by default */
+          position: fixed; /* Stay in place */
+          z-index: 1; /* Sit on top */
+          padding-top: 100px; /* Location of the box */
+          left: 0;
+          top: 0;
+          width: 100%; /* Full width */
+          height: 100%; /* Full height */
+          overflow: auto; /* Enable scroll if needed */
+          background-color: rgb(0,0,0); /* Fallback color */
+          background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+        }
+
+        /* Modal Content */
+        .modal-content {
+          position: relative;
+          background-color: #fefefe;
+          margin: auto;
+          padding: 0;
+          border: 1px solid #888;
+          width: 60%;
+          box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+          -webkit-animation-name: animatetop;
+          -webkit-animation-duration: 0.4s;
+          animation-name: animatetop;
+          animation-duration: 0.4s
+        }
+
+        /* Add Animation */
+        @-webkit-keyframes animatetop {
+          from {top:-200px; opacity:0}
+          to {top:0; opacity:1}
+        }
+
+        @keyframes animatetop {
+          from {top:-300px; opacity:0}
+          to {top:0; opacity:1}
+        }
+
+        /* The Close Button */
+        .close {
+          color: white;
+          float: right;
+          font-size: 28px;
+          font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+          color: #000;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .modal-header {
+          padding: 2px 2px;
+          background-color: #5cb85c;
+          color: white;
+        }
+
+        .modal-body {padding: 2px 5px;}
+
+    </style>
+</head>
+<body>
+    <div class="login-container">
+
+        <header>
+            <nav>
+                <h2 style="text-align:center">&#128221; Customer Registration </h2>
+                {% if msg %}
+                    {% if "Account Created Successfully" in msg %}
+                        <h4 style="color:green;text-align:center;">{{ msg }} &#x2705;</h4>
+                        <h4 style="text-align:center;color:firebrick;">Redirecting You to Login Page...! &#128515;</h4>
+                        <script>
+                            window.scrollTo(0, 0);
+                            setTimeout(function(){ window.open('/','_self'); },3000);
+                            function hideform(){
+                                var form = document.querySelector('[id="registrationForm"]');
+                                form.style.display = "none";
+                            }
+                            setTimeout(function(){ hideform(); },100);
+                        </script>
+                    {% else %}
+                        <h4 style="color:red;text-align:center;">&#10060; {{ msg }} &#128533;</h4>
+                    {% endif %}
+                {% endif %}
+            </nav>
+        </header>
+        <form class="login-form" id="registrationForm" method="POST" action="/customer_registration">
+            <table>
+              <tr>
+                <td>
+                  <label for="username">Username</label></td>
+                  <td>
+                  <input type="text" class="form-control" name="username" id="username" autocomplete="off" maxlength="30" required>
+                </td></tr>
+                <tr>
+                <td>
+                  <label for="email">Email Address</label></td><td>
+                  <input type="email" class="form-control" name="email" id="email" autocomplete="off" maxlength="50" required>
+                </td>
+              </tr>
+                <tr>
+                <td>
+                  <label for="password">Password</label></td>
+                  <td>
+                  <input type="password" class="form-control" name="password" id="password" autocomplete="off" maxlength="30" required>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <label for="confirm_password">Confirm Password</label></td><td>
+                  <input type="password" class="form-control" name="confirm_password" id="confirm_password"
+                         autocomplete="off" maxlength="30" required>
+                  <p id="message"></p>
+                </td></tr><tr>
+                <td>
+                  <label for="locality">Locality</label></td><td>
+                  <input type="text" class="form-control" name="locality" id="locality" autocomplete="off" maxlength="12" required>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <label for="aid_number">AID Number</label></td><td>
+                  <input type="text" class="form-control" name="aid_number" id="aid_number" pattern="[0-9]{12}" autocomplete="off" maxlength="12" required>
+                </td></tr><tr>
+                <td>
+                  <label for="pan_number">PAN Number</label></td><td>
+                  <input type="text" class="form-control" name="pan_number" id="pan_number" pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}"maxlength="10" autocomplete="off" required>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <label for="mobile_number">Mobile Number</label></td><td>
+                  <input type="tel" class="form-control" pattern="[0-9]{10}" name="mobile_number" id="mobile_number" autocomplete="off" maxlength="10" required>
+                </td></tr>
+
+            </table>
+
+            <div style="text-align:center;">
+                <button type="submit" >Register</button>
+                <p>Already have an account? <a href="/">Login Here</a></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Add Bootstrap JS and your custom JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

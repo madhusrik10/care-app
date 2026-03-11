@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to Care APP</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+<style>
+body {font-family: "Times New Roman", Georgia, Serif;}
+h1, h2, h3, h4, h5, h6 {
+  font-family: "Playfair Display";
+  letter-spacing: 5px;
+}
+
+/* Float four columns side by side */
+.column {
+  float: left;
+  width: 25%;
+  padding: 0 5px;
+}
+
+.row {margin: 0 -5px;}
+
+/* Clear floats after the columns */
+.row:after {
+  content: "";
+  display: table;
+  clear: both;
+}
+
+/* Responsive columns */
+@media screen and (max-width: 600px) {
+  .column {
+    width: 100%;
+    display: block;
+    margin-bottom: 10px;
+  }
+}
+
+/* Style the counter cards */
+.card {
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+  padding: 16px;
+  text-align: center;
+  background-color: #444;
+  color: white;
+}
+
+.fa {font-size:50px;}
+</style>
+  <script>
+    function preventBack(){
+            if (document.cookie.includes("loggedIn=true")){
+                // window.history.forward();
+                var dyn = document.getElementById("dyn_component");
+                dyn.innerText = "Go To Dashboard";
+                dyn.setAttribute("href","/dashboard");
+            }
+        };
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+    function check_label(){
+      if (document.cookie.includes("loggedIn=true")){
+            // window.history.forward();
+            var dyn = document.getElementById("dyn_component");
+            dyn.innerText = "Go To Dashboard";
+            dyn.setAttribute("href","/dashboard");
+          }
+    }
+    setTimeout(function(){ check_label(); }, 100);
+  </script>
+</head>
+<body>
+
+<!-- Navbar (sit on top) -->
+<div class="w3-top">
+  <div class="w3-bar w3-white w3-padding w3-card" style="letter-spacing:4px;">
+    <a href="#home" class="w3-bar-item w3-button">CARE APP</a>
+    <!-- Right-sided navbar links. Hide them on small screens -->
+    <div class="w3-right">
+      <a href="#about" class="w3-bar-item w3-button">About</a>
+      <a href="#Services" class="w3-bar-item w3-button">Services</a>
+      <a href="#contact" class="w3-bar-item w3-button">Contact</a>
+      <a href="/login" id="dyn_component" class="w3-bar-item w3-button">Login / Register</a>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="w3-display-container w3-content w3-wide" style="max-width:1600px;min-width:500px" id="home">
+  <div class="w3-display-bottomleft w3-padding-large w3-opacity">
+    <h1 class="w3-xxlarge">Care App</h1>
+  </div>
+</header>
+
+<!-- Page content -->
+<div class="w3-content" style="max-width:1100px">
+
+  <!-- About Section -->
+  <div class="w3-row w3-padding-64" id="about">
+    <div class="w3-col m6 w3-padding-large">
+     <img src="{{ url_for('static', filename='About.jpeg') }}" class="w3-round w3-image w3-opacity-min" alt="Table Setting" width="600" height="750">
+    </div>
+
+    <div class="w3-col m6 w3-padding-large">
+      <h1 class="w3-center">About Care App</h1><br>
+      <h5 class="w3-center">We care for you</h5>
+      <p class="w3-large">We are dedicated to providing compassionate and high-quality care services to support <span class="w3-tag w3-light-grey">You and Your loved ones 	&#x2764;</span></p>
+      <p class="w3-large">Our mission is to make life a little easier by offering a range of personalized care options that promote well-being and independence.
+      </p><p class="w3-large">With a team of dedicated professionals and a commitment to excellence, we have built a community that cares deeply about the physical, emotional, and mental health of those we serve. We're here to make a positive difference in your life. Together, let's create a path to better care and a brighter future.</p>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Menu Section -->
+  <div class="w3-row w3-padding-64" id="Services">
+    <div class="w3-col l6 w3-padding-large">
+      <h1 class="w3-center">Our Services</h1><br>
+      <h4>Cooking Services</h4>
+      <p class="w3-text-grey">As care service workers, our culinary journey is a delightful one. Gourmet meal preparation
+        brings us immense satisfaction as we craft restaurant-quality dishes within the comforting confines of our clients' homes.
+        The joy of creating delightful and delicious meals is something we take great pride in.</p><br>
+
+      <h4>Cleaning Services</h4>
+      <p class="w3-text-grey">For care service workers, the art of cleaning is both a responsibility and a source of fulfillment.
+        Deep cleaning is where we achieve transformation, meticulously attending to every detail, and turning homes into spotless havens.
+        Knowing that our efforts result in fresh and inviting living spaces is incredibly satisfying.
+      </p><br>
+
+      <h4>Baby Sitting Services</h4>
+      <p class="w3-text-grey">Experienced babysitters, we hold a significant responsibility in providing a safe and
+        nurturing environment for the children under our care. The opportunity to offer parents a break and provide
+        children with a fun and safe evening during date nights is a rewarding part of our role.</p><br>
+
+      <h4>Elderly Care Services</h4>
+      <p class="w3-text-grey">In the realm of elderly care, we find deep satisfaction in being companions to those in need.
+        Our role involves providing emotional support, companionship, and assisting with daily activities.
+        Ensuring that our elderly clients feel valued, heard, and less alone is the essence of our work.
+        </p><br>
+    </div>
+
+    <div class="w3-col l6 w3-padding-large">
+      <img src="{{ url_for('static', filename='services_new.jpeg') }}" class="w3-round w3-image w3-opacity-min" alt="Services" style="width:100%">
+      <img src="{{ url_for('static', filename='services-2.jpeg') }}" class="w3-round w3-image w3-opacity-min" alt="Services" style="width:100%">
+    </div>
+
+  </div>
+
+<div class="row">
+  <div class="column">
+    <div class="card">
+      <p><i class="fa fa-user"></i></p>
+      <h3>11+</h3>
+      <p>Caretakers</p>
+    </div>
+  </div>
+
+  <div class="column">
+    <div class="card">
+      <p><i class="fa fa-check"></i></p>
+      <h3>55+</h3>
+      <p>Service Provided</p>
+    </div>
+  </div>
+
+  <div class="column">
+    <div class="card">
+      <p><i class="fa fa-smile-o"></i></p>
+      <h3>100+</h3>
+      <p>Happy Customers</p>
+    </div>
+  </div>
+
+  <div class="column">
+    <div class="card">
+      <p><i class="fa fa-coffee"></i></p>
+      <h3>100+</h3>
+      <p>Feedback</p>
+    </div>
+  </div>
+</div>
+
+  <hr>
+
+  <!-- Contact Section -->
+  <div class="w3-container w3-padding-64" id="contact">
+    <h1>Contact</h1><br>
+    <p class="w3-large"> Contact us through our website or call our 24/7 hotline for immediate assistance. We understand that every situation is unique, and we're here to provide guidance and support in your care journey.</p>
+    <p class="w3-text-grey w3-large">You can also contact us by below contact details</p>
+    <p class="w3-text-blue-grey w3-large"><b>Care Service Contact details, </b></p>
+    <p class="w3-text-blue-grey w3-large"><b>#139-140, Kamarajar Salai, Madurai - 625009, India</b></p>
+    <p class="w3-text-blue-grey w3-large"><b>Tel: +91 452 2311875, Fax: +91 452 2312375</b></p>
+      <p class="w3-text-blue-grey w3-large"><b>Email: tcarts@gmail.com</b></p>
+  </div>
+
+<!-- End page content -->
+</div>
+
+<!-- Footer -->
+<footer class="w3-center w3-light-grey w3-padding-32">
+  <p>Powered by <a title="TC.arts" class="w3-hover-text-green">TC Arts & Science</a></p>
+</footer>
+
+</body>
+</html>

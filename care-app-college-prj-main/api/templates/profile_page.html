@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile Page</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login-style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<!--    <link rel="stylesheet" href="{{ url_for('static', filename='css/care_request.css') }}">-->
+    <style>
+        /* The Modal (background) */
+        .modal {
+          display: none; /* Hidden by default */
+          position: fixed; /* Stay in place */
+          z-index: 1; /* Sit on top */
+          padding-top: 100px; /* Location of the box */
+          left: 0;
+          top: 0;
+          width: 100%; /* Full width */
+          height: 100%; /* Full height */
+          overflow: auto; /* Enable scroll if needed */
+          background-color: rgb(0,0,0); /* Fallback color */
+          background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+        }
+
+        /* Modal Content */
+        .modal-content {
+          position: relative;
+          background-color: #fefefe;
+          margin: auto;
+          padding: 0;
+          border: 1px solid #888;
+          width: 60%;
+          box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+          -webkit-animation-name: animatetop;
+          -webkit-animation-duration: 0.4s;
+          animation-name: animatetop;
+          animation-duration: 0.4s
+        }
+
+        /* Add Animation */
+        @-webkit-keyframes animatetop {
+          from {top:-200px; opacity:0}
+          to {top:0; opacity:1}
+        }
+
+        @keyframes animatetop {
+          from {top:-300px; opacity:0}
+          to {top:0; opacity:1}
+        }
+
+        /* The Close Button */
+        .close {
+          color: white;
+          float: right;
+          font-size: 28px;
+          font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+          color: #000;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .modal-header {
+          padding: 2px 2px;
+          background-color: #5cb85c;
+          color: white;
+        }
+
+        .modal-body {padding: 2px 5px;}
+
+        @media (max-width: 660px) {
+            .login-container {
+                left: 0px;
+            }
+
+        .login-form input[type="text"],
+        .login-form input[type="password"],
+        .login-form input[type="tel"],
+        .login-form input[type="number"],
+        .login-form input[type="email"],
+        .login-form input[type="date"]{
+              border: 1px solid #ccc;
+              border-radius: 4px;
+              width: 180px;
+            }
+        }
+    </style>
+</head>
+{% if user_type == "caretaker" %}
+<body>
+    <div id="myNav" class="overlay">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+        <div class="overlay-content">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/caretaker_profile">Profile</a>
+            <a href="/logout">Logout</a>
+            <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+            <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+        </div>
+    </div>
+    <div class="care-container care-form">
+        <header>
+            <nav>
+                <h2 style="text-align:center">&#128100; Profile Page</h2>
+                {% if msg %}
+                    {% if "Updated" in msg %}
+                        <h4 id="msg" style="color:green;text-align:center;"> {{ msg }} &#x2705;</h4>
+                        <script>
+                            window.scrollTo(0, 0);
+                            setTimeout(function(){ document.querySelector('[id="msg"]').style.display = "none"; },3000);
+                        </script>
+                    {% else %}
+                        <h4 style="color:red;text-align:center;" id="msg">&#10060; {{ msg }} &#128533;</h4>
+                        <script>
+                            window.scrollTo(0, 0);
+                            setTimeout(function(){ document.querySelector('[id="msg"]').style.display = "none"; },3000);
+                        </script>
+                    {% endif %}
+                {% endif %}
+            </nav>
+        </header>
+        <span style="font-size:25px;cursor:pointer;width: 30px;position: absolute;margin: 25px 0px 0px 6px;" onclick="openNav()">&#9776;</span>
+        <form class="care-form" style="padding-left:12px;" id="caretaker_profile" method="POST" action="/caretaker_profile">
+             <table>
+                <tr>
+                    <td>
+                        <label>Username &#128395;</label>
+                    </td>
+                    <td>
+                        <label>{{ username }}</label>
+                    </td>
+                </tr>
+                 <tr>
+                    <td>
+                        <label>Email Address &#128231;</label>
+                    </td>
+                    <td>
+                        <label>{{ email }}</label>
+                    </td>
+                </tr>
+<!--                <tr>-->
+<!--                    <td>-->
+<!--                        <label>Password</label>-->
+<!--                    </td>-->
+<!--                    <td>-->
+<!--                        <input type="password" class="form-control" name="password" id="password" autocomplete="off" maxlength="20" required>-->
+<!--                    </td>-->
+<!--                </tr>-->
+<!--                <tr>-->
+<!--                    <td>-->
+<!--                        <label>Confirm Password</label>-->
+<!--                    </td>-->
+<!--                    <td>-->
+<!--                        <input type="password" class="form-control" name="confirm_password" id="confirm_password" autocomplete="off" maxlength="20" required>-->
+<!--                        <p id="message"></p>-->
+<!--                    </td>-->
+<!--                </tr>-->
+                <tr>
+                    <td>
+                        <label>AID No &#128466;</label>
+                    </td>
+                    <td>
+                        <label>{{ aid_number }}</label>
+                    </td>
+                </tr>
+
+                 <tr>
+                    <td>
+                        <label>PAN No &#127903;</label>
+                    </td>
+                    <td>
+                        <label>{{ pan_number }}</label>
+                    </td>
+                </tr>
+                 <tr>
+                     <td>
+                         <label>Name &#128395;</label>
+                     </td>
+                     <td>
+                         <label>{{ name }}</label>
+                     </td>
+                 </tr>
+                 <tr>
+                 <td>
+                    <label>Gender &#128100;</label>
+                 </td>
+                    <td>
+                        <label>{{ gender.upper() }}</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label>Work</label>
+                    </td>
+                    <td><label>Year(s): Month(s):</label></td><td></td>
+                </tr>
+                 <tr>
+                     <td><label>Experience &#127970;</label></td>
+                     <td>
+                         <label id="work_lbl">{{ work }}</label>
+                        <input type="number" class="form-control" name="work_experience_yrs" id="work_experience_years"
+                               onchange="validateYears(this)" autocomplete="off" min="0" max="30" value="0" required>
+                        <input type="number" class="form-control" name="work_experience_mnt" id="work_experience_months"
+                               onchange="validateMonth();" autocomplete="off" min="0" max="12" value="1" required>
+                     </td>
+                     <td></td>
+                 </tr>
+                 <tr>
+                     <td>
+                         <label>Locality &#128204;</label>
+                     </td>
+                     <td>
+                         <label id="locality_lbl">{{ locality }}</label>
+                         <input type="text" class="form-control" name="locality" id="locality" value="{{ locality }}" autocomplete="off" maxlength="20" required>
+                     </td>
+                 </tr>
+                 <tr>
+                     <td>
+                         <label>Mobile No &#128241;</label>
+                     </td>
+                     <td>
+                         <label id="mobile_lbl">{{ mobile_no }}</label>
+                         <input type="tel" class="form-control" pattern="[0-9]{10}" value="{{ mobile_no }}" name="mobile_number" id="mobile_number" autocomplete="off" maxlength="10" required>
+                     </td>
+                 </tr>
+                <tr>
+                    <td>
+                        <label>Time Availability &#128339;</label>
+                    </td>
+                    <td>
+                        <label id="time_lbl">{{ time_val }}</label>
+                        <select style="display:none;background:white;" id="time_availability" name="time_availability">
+                            <option value="Regular Shift (8am - 7pm)">Regular Shift (8am - 7pm)</option>
+                            <option value="Flexible Shift (Custom)">Flexible Shift (Custom)</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label>Salary Per day&#128176;</label>
+                    </td>
+                    <td>
+                        <label id="salary_lbl">{{ salary }}</label>
+                        <input type="text" class="form-control" name="salary_package" value="{{ salary }}" id="salary_package" onchange="validateSalary(this);" value="200" autocomplete="off" required>
+                    </td>
+                </tr>
+            </table>
+            <div style="text-align:center;">
+                <button type="button" id="modify" onclick="view_input(); hide_lbl();">Modify details</button>
+                <button type="submit" id="save">Save</button>
+                <button type="button" id="cancel" onclick="hide_input(); view_lbl();">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Add Bootstrap JS and your custom JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</body>
+<script>
+        // JavaScript code
+
+        function preventBack(){
+             // window.history.forward();
+            if (!document.cookie.includes("loggedIn=true")){
+                // window.location.reload();
+                location.reload(true);
+            }
+        };
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+
+         function openNav() {
+              document.getElementById("myNav").style.width = "100%";
+        }
+
+        function closeNav() {
+          document.getElementById("myNav").style.width = "0%";
+        }
+
+        const loader = document.getElementById('loader');
+        const content = document.getElementById('content');
+        // Function to show the loader
+
+        function showLoader() {
+            loader.style.display = 'block';
+            content.style.display = 'none';
+        }
+
+        // Function to hide the loader
+        function hideLoader() {
+            loader.style.display = 'none';
+            content.style.display = 'block';
+        }
+        function validateYears(input) {
+            var mnt = document.querySelector("[name='work_experience_mnt']");
+            var month = parseInt(mnt.value);
+            var yr = document.querySelector("[name='work_experience_yrs']");
+            var years = parseInt(yr.value);
+
+            if (years < 0 || years > 30) {
+                alert("Enter years below or equal to 30");
+                yr.value = 0; // Clear the input field
+            }
+            if (years == 0 && month == 0){
+                alert("Enter work experience properly");
+                yr.value = 0;
+                mnt.value = 1;
+            }
+        }
+
+        function validateMonth() {
+            var mnt = document.querySelector("[name='work_experience_mnt']");
+            var month = parseInt(mnt.value);
+            var yr = document.querySelector("[name='work_experience_yrs']");
+            var years = parseInt(yr.value);
+            if (month < 0 || month > 12) {
+                alert("Enter month below or equal to 12");
+                mnt.value = 1; // Clear the input field
+            }
+            if (isNaN(years)){
+                alert("Enter work experience properly");
+                yr.value = 0;
+                mnt.value = 1;
+            }
+            if (years == 0 && month == 0){
+                alert("Enter work experience properly");
+                yr.value = 0;
+                mnt.value = 1;
+            }
+        }
+        function validateGender(select) {
+                const selectedValue = select.value;
+                const validValues = ["male", "female", "transgender","other"];
+                if (!validValues.includes(selectedValue)) {
+                    var errmsg = "Please select a valid gender.";
+                    alert(errmsg);
+                    location.reload(true);
+                }
+        }
+
+        function view_lbl(){
+            var lbl = document.querySelectorAll('[id*="lbl"]');
+            for(var i=0; i<lbl.length; i++){
+                lbl[i].style.display = "initial";
+            }
+        }
+        function hide_lbl(){
+            var lbl = document.querySelectorAll('[id*="lbl"]');
+            for(var i=0; i<lbl.length; i++){
+                lbl[i].style.display = "none";
+            }
+        }
+        function view_input(){
+            var ips = document.querySelectorAll('input');
+            for(var i=0; i<ips.length; i++){
+                ips[i].style.display = "initial";
+            }
+            var drp = document.querySelector("select");
+            drp.style.display = "initial";
+            document.querySelector('[id="save"]').style.display = 'initial';
+            document.querySelector('[id="cancel"]').style.display = 'initial';
+            document.querySelector('[id="modify"]').style.display = 'none';
+        }
+        function hide_input(){
+            var ips = document.querySelectorAll('input');
+            for(var i=0; i<ips.length; i++){
+                ips[i].style.display = "none";
+            }
+            var drp = document.querySelector("select");
+            drp.style.display = "none";
+            document.querySelector('[id="save"]').style.display = 'none';
+            document.querySelector('[id="cancel"]').style.display = 'none';
+            document.querySelector('[id="modify"]').style.display = 'initial';
+        }
+        hide_input();
+        view_lbl();
+
+        function wrk_exp(){
+            var wrk = document.querySelector('[id="work_lbl"]').textContent;
+            wrk = wrk.replace("Years: ",",").replace("Month: ",",").split(",");
+            var yrs = wrk[1].trim();
+            var mnts = wrk[2].trim();
+            document.querySelector('[id="work_experience_years"]').value = yrs;
+            document.querySelector('[id="work_experience_months"]').value = mnts;
+        }
+
+        function validateSalary(input){
+            if(input.value > 3000){
+                input.value = 200;
+                alert("Enter salary below or equal to 3000");
+            }
+            else if(input.value < 200){
+                input.value = 200;
+                alert("Enter Minimum salary above or equal to 200");
+            }
+        }
+
+        wrk_exp();
+    </script>
+{% else %}
+<body>
+    <div id="myNav" class="overlay">
+        <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+        <div class="overlay-content">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/customer_profile">Profile</a>
+            <a href="/logout">Logout</a>
+            <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+            <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+        </div>
+    </div>
+    <div class="care-container care-form">
+        <header>
+            <nav>
+                <h2 style="text-align:center">&#128100; Profile Page</h2>
+                {% if msg %}
+                    {% if "Updated" in msg %}
+                        <h4 id="msg" style="color:green;text-align:center;">{{ msg }} &#x2705;</h4>
+                        <script>
+                            window.scrollTo(0, 0);
+                            setTimeout(function(){ document.querySelector('[id="msg"]').style.display = "none"; },3000);
+                        </script>
+                    {% else %}
+                        <h4 id="msg" style="color:red;text-align:center;">&#10060; {{ msg }} &#128533;</h4>
+                        <script>
+                            window.scrollTo(0, 0);
+                            setTimeout(function(){ document.querySelector('[id="msg"]').style.display = "none"; },3000);
+                        </script>
+                    {% endif %}
+                {% endif %}
+            </nav>
+        </header>
+        <span style="font-size:25px;cursor:pointer;width: 30px;position: absolute;margin: 25px 0px 0px 6px;" onclick="openNav()">&#9776;</span>
+        <form class="care-form" style="padding-left:12px;" id="customer_profile" method="POST" action="/customer_profile">
+            <table>
+              <tr>
+                <td>
+                  <label>Username &#128395;</label></td>
+                  <td>
+                  <label>{{ username }}</label>
+                </td></tr>
+                <tr>
+                <td>
+                  <label>Email Address &#128231;</label>
+                </td><td>
+                  <label>{{ email }}</label>
+                </td>
+              </tr>
+                <tr>
+                <td>
+                  <label>AID No &#128466;</label>
+                </td>
+              <td>
+                  <label>{{ aid_number }}</label>
+                </td></tr>
+            <tr>
+                <td>
+                  <label>PAN No &#127903;</label>
+                </td>
+                <td>
+                    <label>{{ pan_number }}</label>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                  <label>Locality &#128204;</label>
+                </td>
+                <td>
+                    <label id="locality_lbl">{{ locality }}</label>
+                  <input type="text" class="form-control" value="{{ locality }}" name="locality" id="locality" autocomplete="off" maxlength="12" required>
+                </td>
+              </tr>
+
+              <tr>
+                <td>
+                  <label>Mobile No &#128241;</label>
+                </td>
+            <td>
+                <label id="mobile_lbl">{{ mobile_no }}</label>
+                  <input type="tel" class="form-control" pattern="[0-9]{10}" value ="{{ mobile_no }}" name="mobile_number" id="mobile_number" autocomplete="off" maxlength="10" required>
+            </td>
+              </tr>
+
+            </table>
+            <center>
+                <div style="text-align:center;">
+                    <button type="button" id="modify" onclick="view_input(); hide_lbl();">Modify details</button>
+                    <button type="submit" id="save">Save</button>
+                    <button type="button" id="cancel" onclick="hide_input(); view_lbl();">Cancel</button>
+                </div>
+            </center>
+        </form>
+    </div>
+
+    <!-- Add Bootstrap JS and your custom JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+<script>
+        // JavaScript code
+        function preventBack(){
+             // window.history.forward();
+            if (!document.cookie.includes("loggedIn=true")){
+                // window.location.reload();
+                location.reload(true);
+            }
+        };
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+
+         function openNav() {
+              document.getElementById("myNav").style.width = "100%";
+        }
+
+        function closeNav() {
+          document.getElementById("myNav").style.width = "0%";
+        }
+
+        const loader = document.getElementById('loader');
+        const content = document.getElementById('content');
+        // Function to show the loader
+
+        function showLoader() {
+            loader.style.display = 'block';
+            content.style.display = 'none';
+        }
+
+        // Function to hide the loader
+        function hideLoader() {
+            loader.style.display = 'none';
+            content.style.display = 'block';
+        }
+
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputElements = document.querySelectorAll('input');
+
+            // Loop through each input element and set autocomplete to "off"
+            inputElements.forEach(function (input) {
+                input.setAttribute('autocomplete', 'off');
+            });
+        });
+        function view_lbl(){
+            var lbl = document.querySelectorAll('[id*="lbl"]');
+            for(var i=0; i<lbl.length; i++){
+                lbl[i].style.display = "block";
+            }
+        }
+        function hide_lbl(){
+            var lbl = document.querySelectorAll('[id*="lbl"]');
+            for(var i=0; i<lbl.length; i++){
+                lbl[i].style.display = "none";
+            }
+        }
+        function view_input(){
+            var ips = document.querySelectorAll('input');
+            for(var i=0; i<ips.length; i++){
+                ips[i].style.display = "block";
+            }
+            document.querySelector('[id="save"]').style.display = 'initial';
+            document.querySelector('[id="cancel"]').style.display = 'initial';
+            document.querySelector('[id="modify"]').style.display = 'none';
+        }
+        function hide_input(){
+            var ips = document.querySelectorAll('input');
+            for(var i=0; i<ips.length; i++){
+                ips[i].style.display = "none";
+            }
+            document.querySelector('[id="save"]').style.display = 'none';
+            document.querySelector('[id="cancel"]').style.display = 'none';
+            document.querySelector('[id="modify"]').style.display = 'initial';
+        }
+        hide_input();
+        view_lbl();
+</script>
+{% endif %}
+</html>

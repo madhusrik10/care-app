@@ -1,0 +1,439 @@
+body {
+     background: url('https://media.npr.org/assets/img/2018/06/22/gettyimages-585093559_wide-40c88245bd0d09ed4a97902d68c7309f3b9f6066-s1100-c50.jpg') center/cover no-repeat, linear-gradient(to bottom, #4CAF50, #2E8B57);
+      font-family: Arial, sans-serif;
+      background-attachment: fixed;
+    }
+
+    .care-container {
+      background: #fffffff2;
+      padding: 18px;
+      border-radius: 8px;
+      width: 90%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      transition: box-shadow 0.3s ease;
+      position: relative;
+      margin: auto;
+    }
+
+    label{
+        cursor:pointer;
+    }
+
+    .care-container:hover {
+        box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3); /* Add a different box shadow on hover */
+    }
+
+    .care-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-family: monospace;
+      font-size: xx-large;
+    }
+
+    .care-form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .care-form label {
+      margin-bottom: 8px;
+      font-weight: bold;
+      vertical-align: 20px;
+    }
+
+    .care-form input[type="text"],
+    .care-form input[type="password"],
+    .care-form input[type="tel"],
+    .care-form input[type="number"],
+     .care-form input[type="email"],
+     .care-form input[type="date"]{
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .care-form-flex select{
+        padding: 4px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .care-form select{
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .care-form button {
+      padding: 12px 20px;
+      background: #007255cc;
+      color: #fff;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .care-form button:hover {
+      background: #00534c;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3); /* Add a different box shadow on hover */
+    }
+
+    .care-form p {
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .care-form a {
+      color: #4CAF50;
+      text-decoration: none;
+    }
+
+    .care-form a:hover {
+      text-decoration: underline;
+    }
+    #message{
+        color:red;
+        position: absolute;
+        margin-top: -14px;
+        margin-left: 17px;
+    }
+
+
+.overlay {
+  height: 100%;
+  width: 0;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  background-color: rgb(0,0,0);
+  background-color: rgba(0,0,0, 0.9);
+  overflow-x: hidden;
+  transition: 0.5s;
+}
+
+.overlay-content {
+  position: relative;
+  top: 25%;
+  width: 100%;
+  text-align: center;
+  margin-top: 30px;
+}
+
+.overlay a {
+  padding: 8px;
+  text-decoration: none;
+  font-size: 36px;
+  color: #818181;
+  display: block;
+  transition: 0.3s;
+}
+
+.overlay a:hover, .overlay a:focus {
+  color: #f1f1f1;
+}
+
+.overlay .closebtn {
+  position: absolute;
+  top: 20px;
+  right: 45px;
+  font-size: 60px;
+}
+
+@media screen and (max-height: 450px) {
+  .overlay a {font-size: 20px}
+  .overlay .closebtn {
+  font-size: 40px;
+  top: 15px;
+  right: 35px;
+  }
+}
+
+/* Styling for the popup modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content {
+    background-color: #f4f4f4;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close:hover,
+.close:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+table {
+  font-family: Arial, Helvetica, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+}
+
+table td, table th {
+  border: 2px solid #ddd;
+  padding: 5px;
+}
+
+table tr:nth-child(even){background-color: #f2f2f2;}
+
+table tr:hover {background-color: #ddd;}
+
+table th {
+  text-align: center;
+  background-color: #04AA6D;
+  color: white;
+ font-size: 15px;
+   padding:8px;
+}
+
+
+.square-button {
+    width: 300px;
+    height: 300px;
+    border-style: ridge;
+    margin: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 10px;
+    position: relative; /* To make positioning absolute work */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+     transition: box-shadow 0.3s ease;
+}
+.square-button:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); /* Add a different box shadow on hover */
+}
+
+.square-button img {
+    max-width: 250px;
+    max-height: 250px;
+    margin-bottom: 10px; /* Add some spacing between the image and the text */
+}
+
+.text-at-bottom {
+    position: absolute;
+    bottom: 10px; /* Adjust this value as needed to position the text */
+    font-family: system-ui;
+}
+
+.options-container {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+}
+h5{
+        color: black;
+    }
+
+.square-button.customer {
+    background: #efede9;
+}
+
+.square-button.caretaker {
+    background: #e7efef;
+}
+
+.text-at-bottom {
+            position: absolute;
+            bottom: 10px; /* Adjust this value as needed to position the text */
+            font-family: system-ui;
+        }
+
+/* Styling for the popup container */
+  .popup-container {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px;
+    /* background-color: lightblue; /* Adjust the background color */
+    border: 1px solid #ccc;
+    box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+    text-align: center;
+    overflow: hidden;
+    animation-duration: 0.5s; /* Animation duration */
+  }
+
+  /* Animation for showing the popup */
+  @keyframes slideIn {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+
+  /* Animation for hiding the popup */
+  @keyframes slideOut {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Styling for the buttons */
+  .popup-button {
+    margin: 10px;
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+
+  /* Styling for navigation button */
+  .nav-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 5px 10px;
+    cursor: pointer;
+  }
+  .nav-button-left {
+    left: 0;
+  }
+  .nav-button-right {
+    right: 0;
+  }
+
+  /* Styling for slides */
+  .slide {
+    width: 100%;
+    height: 100%;
+    display: none;
+    transition: opacity 0.5s ease-in-out;
+  }
+
+.square-button.cleaning{
+    background: white;
+    border-radius: 20px;
+    border-width: 5px;
+}
+.square-button.cooking{
+    background: #efd5d5;
+    border-radius: 20px;
+    border-width: 5px;
+}
+.square-button.babysitting{
+    background: #23c0a6;
+    border-radius: 20px;
+    border-width: 5px;
+}
+.square-button.elderlycare{
+    background: white;
+    border-radius: 20px;
+    border-width: 5px;
+}
+
+
+.square-button.male{
+    background: white;
+    border-radius: 20px;
+    border-width: 5px;
+}
+.square-button.female{
+    background: white;
+    border-radius: 20px;
+    border-width: 5px;
+}
+
+.square-button.transgender{
+    background: white;
+    border-radius: 20px;
+    border-width: 5px;
+}
+
+.square-button.any_gender{
+    background: white;
+    border-radius: 20px;
+    border-width: 5px;
+}
+
+.small_img{
+    max-width:77px;
+}
+
+div::marker { content: none; }
+
+.dashboard_form{
+    transition: opacity 0.5s ease-in-out;
+}
+
+/* MOBILE VIEW STYLES */
+@media (max-width: 900px) {
+
+    .care-container {
+        left: 0px;
+    }
+
+    .care-form input[type="text"],
+    .care-form input[type="password"],
+    .care-form input[type="tel"],
+    .care-form input[type="number"],
+    .care-form input[type="email"],
+    .care-form input[type="date"],
+    .care-form select{
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+table th {
+    padding: 0px;
+}
+table td {
+    padding: 0px;
+}
+.square-button {
+    width: 129px;
+    height: 147px;
+}
+.square-button img {
+    max-width: 100px;
+    max-height: 250px;
+    margin-bottom: 10px;
+}
+.text-at-bottom{
+    bottom: 0px;
+}
+
+.care-form label{
+    font-size: 14px;
+    vertical-align: 9px;
+}
+
+.small_img{
+    max-width:77px;
+}
+}

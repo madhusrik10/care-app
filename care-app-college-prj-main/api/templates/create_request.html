@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Add the favicon link here -->
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <title>Care Request Creation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/care_request.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <!--    <link rel="stylesheet" href="{{ url_for('static', filename='css/signup_selection_style.css') }}">-->
+    <!-- Same head content as index.html -->
+    <style>
+        table tr:nth-child(even){background-color: white;}
+        table tr:nth-child(odd){background-color: white;}
+        .date-container {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .date-container label {
+          margin-right: 10px; /* Adjust the spacing between the label and input */
+        }
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            text-align: center;
+            line-height: 100vh;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+
+        .component {
+            opacity: 0; /* Initially hidden */
+            transform: translateY(20px); /* Initially positioned slightly below */
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out; /* Add transition for transform property */
+        }
+
+        .fade-in {
+            opacity: 1; /* Fully visible */
+            transform: translateY(0); /* Reset position */
+            animation: fadeIn 1s; /* Add animation */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+    <script>
+        function preventBack(){
+            if (!document.cookie.includes("loggedIn=true")){
+                location.reload(true);
+                // window.history.forward();
+            }
+        };
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+        function validateSalary(input){
+            if(input.value > 3000){
+                input.value = 200;
+                alert("Enter salary below or equal to 3000");
+            }
+            else if(input.value < 200){
+                input.value = 200;
+                alert("Enter Minimum salary above or equal to 200");
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="myNav" class="overlay">
+          <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+          <div class="overlay-content">
+              <ul>
+              <li>
+              <a href="/dashboard">Dashboard</a>
+              <a href="/logout">Logout</a>
+              <a href="/customer_profile">Profile</a>
+              <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+              <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+              </li>
+              </ul>
+          </div>
+    </div>
+
+        <p style="display:none;" id="caretaker_details">{{ caretakers_details }}</p>
+        <div class="care-container care-form">
+            <span style="font-size:25px;cursor:pointer;width: 30px;position: absolute;margin: 25px 0px 0px 6px;" onclick="openNav()">&#9776;</span>
+            <header>
+                <nav>
+                    <h2 style="text-align:center">Request Creation</h2>
+              </nav>
+            </header>
+            <div class="popup-container1" id="popup">
+                <div class="slide component" id="slide1">
+                  <div class="care-container care-form">
+                    <header>
+                        <nav>
+                            <h1 style="text-align:center;font-family: monospace;">What do you want your maid to do ?</h1>
+                        </nav>
+                    </header>
+                    <div class="options-container">
+                        <table style="width:45%;outline:none;">
+                            <tr>
+                                <td style="border:unset;">
+                        <div class="square-button cleaning" onclick="maid_selection(1)">
+                        <img src="{{ url_for('static', filename='Cleaning.png') }}"
+                             alt="Cleaning">
+                            <div class="text-at-bottom"><label for="Cleaning"><input type="radio" style="display:none;" name="maid_selection" id="Cleaning" />Cleaning</label></div>
+                        </div>
+                            </td><td style="border:unset;">
+                        <div class="square-button cooking" onclick="maid_selection(2)">
+                        <img src="{{ url_for('static', filename='cooking.webp') }}"
+                             alt="Cooking">
+                        <div class="text-at-bottom"><label for="Cooking"><input type="radio" style="display:none;" name="maid_selection" id="Cooking" />Cooking</label></div>
+                        </div>
+                                </td>
+                                    </tr>
+                            <tr><td style="border:unset;">
+                        <div class="square-button babysitting" onclick="maid_selection(3)">
+                            <img src="{{ url_for('static', filename='babysitting.gif') }}"
+                             alt="Baby Sitting">
+                            <div class="text-at-bottom"><label for="Baby_sitting"><input type="radio" style="display:none;" name="maid_selection" id="Baby_sitting" />Baby Sitting</label></div>
+                        </div>
+                            </td><td style="border:unset;">
+                        <div class="square-button elderlycare" onclick="maid_selection(4)">
+                            <img src="{{ url_for('static', filename='elderly-care.jpg') }}"
+                             alt="Elderly Care">
+                            <div class="text-at-bottom"><label for="Elderly_care"><input type="radio" style="display:none;" name="maid_selection" id="Elderly_care" />Elderly Care</label></div>
+                        </div>
+                            </td></tr>
+                        </table>
+                <!--   Add more square-button elements for additional services  -->
+                    </div>
+                </div>
+              </div>
+                <div class="slide component" id="slide2">
+                    <div class="care-container care-form">
+                    <header>
+                        <nav>
+                            <h1 style="text-align:center;font-family: monospace;font-size:22px;">Which gender do you prefer ?</h1>
+                        </nav>
+                    </header>
+                    <div class="options-container">
+                        <table style="width:45%;outline:none;">
+                            <tr>
+                                <td style="border:unset;">
+                        <div class="square-button male" onclick="gender_selection(1)" >
+                        <img class="small_img" src="{{ url_for('static', filename='male.jpg') }}"
+                             alt="Male">
+                            <div class="text-at-bottom"><label for="Male"><input type="radio" style="display:none;" onchange="filterLocations();" name="gender_selection" id="Male" />Male</label></div>
+                        </div>
+                            </td><td style="border:unset;">
+                        <div class="square-button female" onclick="gender_selection(2)" >
+                        <img class="small_img" src="{{ url_for('static', filename='female.jpg') }}"
+                             alt="Female">
+                        <div class="text-at-bottom"><label for="Female"><input type="radio" style="display:none;" onchange="filterLocations();" name="gender_selection" id="Female" />Female</label></div>
+                        </div>
+                            </td></tr>
+                        <tr>
+                        <td style="border:unset; align-items:center">
+                            <div class="square-button transgender" onclick="gender_selection(3)" >
+                                <img class="small_img" src="{{ url_for('static', filename='Transgender.png') }}"
+                                 alt="Trans_gender">
+                                <div class="text-at-bottom"><label for="Trans_gender"><input type="radio" style="display:none;" onchange="filterLocations();" name="gender_selection" id="Trans_gender" />TransGender</label></div>
+                            </div>
+                        </td>
+                        <td style="border:unset; align-items:center">
+                            <div class="square-button any_gender" onclick="gender_selection(4)" >
+                                <img class="small_img" src="{{ url_for('static', filename='Allgender.jpg') }}"
+                                 alt="Any_gender">
+                                <div class="text-at-bottom"><label for="Any_gender"><input type="radio" style="display:none;" onchange="filterLocations();" name="gender_selection" id="Any_gender" />Any Gender</label></div>
+                            </div>
+                        </td>
+                        </tr>
+                        </table>
+                <!--   Add more square-button elements for additional services  -->
+                    </div>
+                </div>
+                </div>
+                <div class="slide component" id="slide3">
+                  <div class="care-container care-form">
+                      <label>Filtered by : </label>
+                      <table style="border:0px;">
+                          <tbody>
+                          <tr>
+                              <td style="border:unset;">
+                                  <label> Maid Role : </label>
+                            <label id="maid_filter_selection" style="color:#04AA6D;"></label>
+                              </td>
+                          </tr>
+                          <tr>
+                              <td style="border:unset;">
+                                <label> Gender Selection : </label>
+                                <label id="gender_filter_selection" style="color:#04AA6D;"></label>
+                              </td>
+                          </tr>
+                          </tbody>
+                      </table>
+
+                    <p><label for="maidlocation">Maid Location</label></p>
+                        <select id="maidlocation" name="maidlocation" onchange="filterMaidSelection();" required>
+                        </select>
+                    <p><label for="maidselection">Maid Selection</label></p>
+                        <select id="maidselection" name="maidselection" onchange="view_caregiver();" required>
+                        </select>
+
+                        <p>Selected Caretaker Details</p>
+                        <table>
+                            <th style="font-size:10px;">Name</th>
+                            <th style="font-size:10px;">Salary per day</th>
+                            <th style="font-size:10px;">Time</th>
+                            <th style="font-size:10px;">Experience</th>
+                            <tr style="text-align:center;" id="caretaker_details_td"><td></td><td></td><td></td><td></td></tr>
+                        </table>
+                        <form id="creation_form" class="care-form">
+                            <p id="request_message"></p>
+                            <div class="date-container">
+                                <label for="care_from_date">Maid Service From Date:</label>
+                                <input type="date" id="care_from_date" name="care_from_date" onchange="updateToDateMin();" required>
+                            </div>
+
+                          <div class="date-container">
+                            <label for="care_to_date">Maid Service To Date:</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                            <input type="date" id="care_to_date" name="care_to_date" required>
+                          </div>
+
+                            <label for="caregiverSalary">Maid Salary Per Day</label>
+                            <input type="text" id="caregiverSalary" name="caregiverSalary" onchange="validateSalary(this);" maxlength="4" min="200" max="3000" disabled><br>
+
+                            <label for="serviceLocation">Maid Service Location</label>
+                            <select id="serviceLocation" name="serviceLocation" required>
+                                {% for value in all_locations %}
+                                    {% for val in value %}
+                                    <option value="{{ val }}">
+                                        {{ val }}
+                                    </option>
+                                    {% endfor %}
+                                {% endfor %}
+                            </select>
+
+                            <label for="contactNumber">Contact Number</label>
+                            <input type="tel" id="contactNumber" name="contactNumber" maxlength="10" required><br>
+                            <button type="button" id="submitForm">Create Request</button>
+                        </form>
+                  </div>
+              </div>
+            </div>
+            <button tabindex="-1" style="display:none;" class="popup-button" id="showPopup">Show Popup</button>
+            <p></p>
+            <center>
+                    <div class="options-container">
+                        <button id="prevBtn">&lt; Previous</button>
+                        <button id="nextBtn">Next &gt;</button>
+                    </div>
+            </center>
+        </div>
+        <div id="loader" class="overlay loader">Processing...</div>
+            <div id="content" class="overlay hidden">
+                <!-- Your content goes here -->
+        </div>
+    <script>
+        const popup = document.getElementById('popup');
+        const slides = document.querySelectorAll('.slide');
+        const showPopupBtn = document.getElementById('showPopup');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        const loader = document.getElementById('loader');
+        const content = document.getElementById('content');
+        // Function to show the loader
+
+        function showLoader() {
+            loader.style.display = 'block';
+            content.style.display = 'none';
+        }
+
+        // Function to hide the loader
+        function hideLoader() {
+            loader.style.display = 'none';
+            content.style.display = 'block';
+        }
+
+
+        let currentSlide = 0;
+
+        function showSlide(slideIndex) {
+          slides.forEach((slide, index) => {
+            if (index === slideIndex) {
+              slide.style.display = 'list-item';
+              setTimeout(() => {
+              slide.style.opacity = '1'; // Set opacity to 1 for fade-in effect
+            }, 500); // Wait for the next frame to apply the opacity change
+            } else {
+              slide.style.display = 'none';
+              slide.style.opacity = '0'; // Set opacity to 0 for fade-out effect
+              setTimeout(() => {
+                    slide.style.display = 'none'; // After fade-out, hide the div
+                  }, 200); // Wait for the transition duration (0.5 seconds in this example)
+            }
+            if(currentSlide == 0){
+              prevBtn.setAttribute("disabled","true");
+              nextBtn.removeAttribute("disabled");
+              prevBtn.style.background = "grey";
+              prevBtn.style.cursor = "not-allowed";
+              nextBtn.style.background = "#007255cc";
+              nextBtn.style.cursor = "pointer";
+            }
+            else if(currentSlide == 2){
+              nextBtn.setAttribute("disabled","true");
+              prevBtn.removeAttribute("disabled");
+              prevBtn.style.cursor = "pointer";
+              nextBtn.style.cursor = "not-allowed";
+              nextBtn.style.background = "grey";
+              prevBtn.style.background = "#007255cc";
+            }
+            else{
+              prevBtn.removeAttribute("disabled");
+              nextBtn.removeAttribute("disabled");
+              prevBtn.style.background = "#007255cc";
+              nextBtn.style.background = "#007255cc";
+              nextBtn.style.cursor = "pointer";
+              prevBtn.style.cursor = "pointer";
+            }
+          });
+            window_scroll();
+        }
+
+        prevBtn.addEventListener('click', () => {
+          slides[currentSlide].style.animationName = 'slideOutLeft';
+          currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+          if(currentSlide > -1){
+            showSlide(currentSlide);
+          }
+        });
+
+        nextBtn.addEventListener('click', () => {
+          slides[currentSlide].style.animationName = 'slideOutRight';
+          currentSlide = (currentSlide + 1) % slides.length;
+          if(currentSlide < 3){
+            showSlide(currentSlide);
+          }
+        });
+
+        showPopupBtn.addEventListener('click', () => {
+          popup.style.display = 'list-item';
+          showSlide(currentSlide);
+        });
+
+        popup.addEventListener('animationend', (event) => {
+          if (event.animationName === 'slideOutLeft' || event.animationName === 'slideOutRight') {
+            popup.style.display = 'none';
+          }
+        });
+
+          document.getElementById("showPopup").click();
+          nextBtn.setAttribute("disabled","true");
+          nextBtn.style.background = "grey";
+          nextBtn.style.cursor = "not-allowed";
+
+          function openNav() {
+                document.getElementById("myNav").style.width = "100%";
+          }
+
+          function closeNav() {
+            document.getElementById("myNav").style.width = "0%";
+          }
+
+          function maid_selection(param){
+              var elements = document.querySelectorAll('input[name="maid_selection"]');
+              var maid_divs = document.querySelectorAll('div[onclick*="maid_selection"]');
+              var maid_txt = document.querySelector("[id='maid_filter_selection']");
+              nextBtn.removeAttribute("disabled");
+              nextBtn.style.background = "#007255cc";
+              nextBtn.style.cursor = "pointer";
+              for(var i = 0; i<elements.length; i++){
+                  if(param-1 == i){
+                      elements[i].checked = true;
+                      maid_divs[i].style.borderColor = "cornflowerblue";
+                      maid_txt.textContent = maid_divs[i].textContent;
+                  }else{
+                      elements[i].checked = false;
+                      maid_divs[i].style.borderColor = "white";
+                  }
+              }
+          }
+
+        function window_scroll() {
+            const scrollDuration = 500; // Duration of the scroll animation in milliseconds
+            const scrollStep = -window.scrollY / (scrollDuration / 15); // Calculate the step size
+
+            function scroll() {
+              if (window.scrollY > 0) {
+                window.scrollTo(0, window.scrollY + scrollStep); // Scroll upwards
+                requestAnimationFrame(scroll); // Request the next frame
+              }
+            }
+            requestAnimationFrame(scroll); // Start the scroll animation
+          }
+
+    // Create Request front end changes end
+
+    // Old request creation steps start
+    setTimeout(function(){document.getElementById("caretaker_details").remove();},400);
+    const caretakers = JSON.parse(document.getElementById("caretaker_details").innerText);
+
+    function updateToDateMin() {
+          // Get the value of care_from_date input field
+          var fromDate = document.getElementById("care_from_date").value;
+
+          // Set the min attribute of care_to_date to the selected value of care_from_date
+          document.getElementById("care_to_date").min = fromDate;
+
+          // Reset the value of care_to_date
+          document.getElementById("care_to_date").value = fromDate;
+    }
+
+    // Initialize the min attribute of care_from_date and care_to_date
+    var today = new Date().toISOString().split('T')[0];
+    var max_date = new Date(); // Current date
+    max_date.setDate(max_date.getDate() + 15);
+    var lim_date = max_date.toISOString().split('T')[0];
+
+    document.getElementById("care_from_date").setAttribute('min', today);
+    document.getElementById("care_from_date").setAttribute('max', lim_date);
+    document.getElementById("care_from_date").value = today; // Set current date as default value
+    document.getElementById("care_to_date").setAttribute('min', today);
+    document.getElementById("care_to_date").setAttribute('max', lim_date);
+    document.getElementById("care_to_date").value = today; // Set current date as default value
+
+    function filterLocations() {
+        var genderSelect = document.querySelector("[id='gender_filter_selection']").innerText.toLowerCase().trim();
+        var locationSelect = document.getElementById("maidlocation");
+        var maidSelectionSelect = document.getElementById("maidselection");
+
+        // Clear existing options in the location dropdown
+        locationSelect.innerHTML = "";
+        var existingLocations = []
+        if(genderSelect != "any gender"){
+            // Add new options to the location dropdown based on gender
+            caretakers.forEach(item => {
+                if (genderSelect === item.gender && !existingLocations.includes(item.location.trim())) {
+                    var option = document.createElement("option");
+                    option.value = item.location;
+                    option.text = item.location;
+                    locationSelect.appendChild(option);
+
+                    // Add the location to the existingLocations array
+                    existingLocations.push(item.location);
+                }
+            });
+        } else if (genderSelect == "any gender"){
+            caretakers.forEach(item => {
+                if (genderSelect === "any gender" && !existingLocations.includes(item.location.trim())) {
+                    var option = document.createElement("option");
+                    option.value = item.location;
+                    option.text = item.location;
+                    locationSelect.appendChild(option);
+
+                    // Add the location to the existingLocations array
+                    existingLocations.push(item.location);
+                }
+            });
+        }
+
+        // Reset maidSelection dropdown
+        maidSelectionSelect.innerHTML = "";
+        setTimeout(function(){filterMaidSelection();},400);
+    }
+
+    function filterMaidSelection() {
+        var locationSelect = document.getElementById("maidlocation");
+        var maidSelectionSelect = document.getElementById("maidselection");
+        var genderSelect = document.querySelector("[id='gender_filter_selection']").innerText.toLowerCase().trim();
+        var selectedLocation = locationSelect.value;
+
+        // Clear existing options in the maidSelection dropdown
+        maidSelectionSelect.innerHTML = "";
+
+        // Add new options to the maidSelection dropdown based on location
+        caretakers.forEach(item => {
+            if (selectedLocation === item.location && genderSelect === item.gender) {
+                const option = document.createElement("option");
+                option.value = "carer_"+item.id;
+                option.text = item.name;
+                maidSelectionSelect.appendChild(option);
+            }
+            else if (selectedLocation === item.location && genderSelect === "any gender"){
+                const option = document.createElement("option");
+                option.value = "carer_"+item.id;
+                option.text = item.name;
+                maidSelectionSelect.appendChild(option);
+            }
+        });
+        view_caregiver();
+    }
+
+    function view_caregiver(){
+        var tds = [];
+        var tr = document.querySelector('[id="caretaker_details_td"]');
+        var ch_td = tr.childNodes;
+        for(var i=0;i<4;i++){
+            tds.push(document.createElement("td"));
+            if(ch_td.length > 0){
+                tr.removeChild(ch_td[0]);
+            }
+        }
+        var caregiver = document.querySelector('[id="maidselection"]');
+        for(var i=0; i<caretakers.length; i++){
+            if("carer_"+caretakers[i]["id"] == caregiver.value){
+                tds[0].innerText = caretakers[i]["name"];
+                tds[1].innerText = caretakers[i]["salary_package"];
+                tds[2].innerText = caretakers[i]["time_availability"];
+                tds[3].innerText = caretakers[i]["work_experience"];
+            }
+        }
+        for(var i=0;i<4;i++){
+            tr.appendChild(tds[i]);
+        }
+        var care_salary = document.querySelector('[id="caregiverSalary"]');
+        care_salary.value = tds[1].innerText;
+    }
+
+      function gender_selection(param){
+          var elements = document.querySelectorAll('input[name="gender_selection"]');
+          var gen_divs = document.querySelectorAll('div[onclick*="gender_selection"]');
+          var gen_txt = document.querySelector("[id='gender_filter_selection']");
+          for(var i = 0; i<elements.length; i++){
+              if(param-1 == i){
+                  elements[i].checked = true;
+                  gen_divs[i].style.borderColor = "cornflowerblue";
+                  gen_txt.textContent = gen_divs[i].textContent;
+              }else{
+                  elements[i].checked = false;
+                  gen_divs[i].style.borderColor = "white";
+              }
+          }
+          filterLocations();
+          check_creation();
+       }
+
+    setTimeout(function(){gender_selection(4);},1000);
+
+    setTimeout(function(){filterLocations();},2000);
+
+    //  Submit form request creation
+    document.getElementById("submitForm").addEventListener("click", function() {
+          var care_from_date = document.getElementById("care_from_date").value;
+          var care_to_date = document.getElementById("care_to_date").value;
+          var caregivingLocation = document.getElementById("serviceLocation").value;
+          var carer_id = document.getElementById("maidselection").value.split("_")[1];
+          var maidselection = document.querySelector('[id="maidselection"]').selectedOptions[0].textContent;;
+          var caregiverSalary = document.getElementById("caregiverSalary").value;
+          var contactNumber = document.getElementById("contactNumber").value;
+          var carerole = document.getElementById("maid_filter_selection").innerText.trim();
+
+          // Validate that none of the variables are empty
+          if (
+            care_from_date.trim() === "" ||
+            care_to_date.trim() === "" ||
+            caregivingLocation.trim() === "" ||
+            maidselection.trim() === "" ||
+            caregiverSalary.trim() === "" ||
+            contactNumber.trim() === ""
+          ) {
+            alert("All fields are required.");
+            // return;
+          }
+          else{
+
+          var data = {
+            care_from_date: care_from_date,
+            care_to_date: care_to_date,
+            caregiving_location: caregivingLocation,
+            caregiver_selection: maidselection,
+            carer_id : carer_id,
+            caregiver_salary: caregiverSalary,
+            contact_number: contactNumber,
+            care_role: carerole
+          };
+
+          var xhr = new XMLHttpRequest();
+          xhr.open("POST", "/submit_caregiver_data", true);
+          xhr.setRequestHeader("Content-Type", "application/json");
+          showLoader();
+          xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+              form_msg = document.getElementById("request_message");
+              if (xhr.status === 200) {
+                form_msg.textContent = "Request created successfully";
+                form_msg.style.color = "green";
+                 hideLoader(); // Hide the loader
+                setTimeout(function() {
+                  form_msg.textContent = "";
+                  window.open("/dashboard", "_self");
+                }, 3000);
+              } else {
+                form_msg.textContent = JSON.parse(xhr.responseText)["message"];
+                form_msg.style.color = "red";
+                 hideLoader(); // Hide the loader
+                setTimeout(function() {
+                  form_msg.textContent = "";
+                }, 3000);
+              }
+              a = document.querySelector('[id="createRequestModal"]');
+              a.scrollTo(0,0);
+            }
+          };
+          xhr.send(JSON.stringify(data));
+          }
+        });
+
+        function check_creation(){
+            var maid = document.querySelector("[id='maidlocation']");
+            var creation_btn = document.querySelector('[id="submitForm"]');
+            if (!maid.querySelector("option")){
+                creation_btn.setAttribute("disabled","true");
+                creation_btn.style.background = "grey";
+                creation_btn.style.cursor = "not-allowed"
+            }
+            else{
+                if(creation_btn.getAttribute("disabled"))
+                {
+                    creation_btn.removeAttribute("disabled");
+                    creation_btn.style.cursor = "pointer"
+                }
+                creation_btn.style.background = "#007255cc";
+            }
+        }
+    </script>
+</body>
+</html>

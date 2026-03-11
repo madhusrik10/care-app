@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/signup_selection_style.css') }}">
+    <title>Service Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+        }
+    </style>
+    <script>
+        function customer(){
+            window.open("/customer_registration","_self");
+        }
+        function caretaker(){
+            window.open("/caretaker_registration","_self");
+        }
+    </script>
+</head>
+<body>
+    <header>
+        <nav>
+            <h1 style="text-align:center">Sign Up Selection Page</h1>
+        </nav>
+    </header>
+    <div class="options-container">
+        <div class="square-button customer" onclick="customer();">
+            <img src="{{ url_for('static', filename='customer_registration.gif') }}"
+                 alt="Customer Registration">
+            <div class="text-at-bottom">Customer Registration</div>
+        </div>
+        <div class="square-button caretaker" onclick="caretaker();">
+            <img src="{{ url_for('static', filename='caretaker_registration.webp') }} "
+             alt="Caretaker Registration">
+            <div class="text-at-bottom">Caretaker Registration</div>
+        </div>
+        <div class="text-at-bottom">
+            <h5>Already have an account? <a href="/" style="color:seagreen;">Login Here</a></h5>
+        </div>
+    <!--   Add more square-button elements for additional services  -->
+    </div>
+</body>
+</html>

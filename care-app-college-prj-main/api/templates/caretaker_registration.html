@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Caretaker Registration</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login-style.css') }}">
+    <style>
+
+        /* The Modal (background) */
+        .modal {
+          display: none; /* Hidden by default */
+          position: fixed; /* Stay in place */
+          z-index: 1; /* Sit on top */
+          padding-top: 100px; /* Location of the box */
+          left: 0;
+          top: 0;
+          width: 100%; /* Full width */
+          height: 100%; /* Full height */
+          overflow: auto; /* Enable scroll if needed */
+          background-color: rgb(0,0,0); /* Fallback color */
+          background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+        }
+
+        /* Modal Content */
+        .modal-content {
+          position: relative;
+          background-color: #fefefe;
+          margin: auto;
+          padding: 0;
+          border: 1px solid #888;
+          width: 60%;
+          box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2),0 6px 20px 0 rgba(0,0,0,0.19);
+          -webkit-animation-name: animatetop;
+          -webkit-animation-duration: 0.4s;
+          animation-name: animatetop;
+          animation-duration: 0.4s
+        }
+
+        /* Add Animation */
+        @-webkit-keyframes animatetop {
+          from {top:-200px; opacity:0}
+          to {top:0; opacity:1}
+        }
+
+        @keyframes animatetop {
+          from {top:-300px; opacity:0}
+          to {top:0; opacity:1}
+        }
+
+        /* The Close Button */
+        .close {
+          color: white;
+          float: right;
+          font-size: 28px;
+          font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+          color: #000;
+          text-decoration: none;
+          cursor: pointer;
+        }
+
+        .modal-header {
+          padding: 2px 2px;
+          background-color: #5cb85c;
+          color: white;
+        }
+
+        .modal-body {padding: 2px 5px;}
+
+        @media (max-width: 660px) {
+            .login-container {
+                left: 0px;
+            }
+
+        .login-form input[type="text"],
+        .login-form input[type="password"],
+        .login-form input[type="tel"],
+        .login-form input[type="number"],
+        .login-form input[type="email"],
+        .login-form input[type="date"]{
+              border: 1px solid #ccc;
+              border-radius: 4px;
+              width: 180px;
+            }
+        }
+
+    </style>
+        <script>
+        // JavaScript code
+        document.addEventListener("DOMContentLoaded", function () {
+            const passwordField = document.getElementById("password");
+            const confirmField = document.getElementById("confirm_password");
+            const messageField = document.getElementById("message");
+
+            function checkPasswords() {
+                const password = passwordField.value;
+                const confirm = confirmField.value;
+
+                if (password === confirm) {
+                    messageField.textContent = "";
+                } else {
+                    messageField.textContent = "Password do not match";
+                }
+            }
+            passwordField.addEventListener("input", checkPasswords);
+            confirmField.addEventListener("input", checkPasswords);
+        });
+
+        function validateYears(input) {
+            var mnt = document.querySelector("[name='work_experience_mnt']");
+            var month = parseInt(mnt.value);
+            var yr = document.querySelector("[name='work_experience_yrs']");
+            var years = parseInt(yr.value);
+
+            if (years < 0 || years > 30) {
+                alert("Enter years below or equal to 30");
+                yr.value = 0; // Clear the input field
+            }
+            if (years == 0 && month == 0){
+                alert("Enter work experience properly");
+                yr.value = 0;
+                mnt.value = 1;
+            }
+        }
+
+        function validateMonth() {
+            var mnt = document.querySelector("[name='work_experience_mnt']");
+            var month = parseInt(mnt.value);
+            var yr = document.querySelector("[name='work_experience_yrs']");
+            var years = parseInt(yr.value);
+            if (month < 0 || month > 12) {
+                alert("Enter month below or equal to 12");
+                mnt.value = 1; // Clear the input field
+            }
+            if (isNaN(years)){
+                alert("Enter work experience properly");
+                yr.value = 0;
+                mnt.value = 1;
+            }
+            if (years == 0 && month == 0){
+                alert("Enter work experience properly");
+                yr.value = 0;
+                mnt.value = 1;
+            }
+        }
+        function validateGender(select) {
+                const selectedValue = select.value;
+                const validValues = ["male", "female", "transgender","other"];
+                if (!validValues.includes(selectedValue)) {
+                    var errmsg = "Please select a valid gender.";
+                    alert(errmsg);
+                    location.reload(true);
+                }
+        }
+        function validateSalary(input){
+            if(input.value > 3000){
+                input.value = 200;
+                alert("Enter salary below or equal to 3000");
+            }
+            else if(input.value < 200){
+                input.value = 200;
+                alert("Enter Minimum salary above or equal to 200");
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="login-container">
+        <header>
+            <nav>
+                <h2 style="text-align:center">&#128209; Caretaker Registration</h2>
+                {% if msg %}
+                    {% if "Account Created Successfully" in msg %}
+                        <h4 style="color:green;text-align:center;"> {{ msg }} &#x2705;</h4>
+                        <h4 style="text-align:center;">Redirecting You to Login Page...! &#128515;</h4>
+                        <script>
+                            window.scrollTo(0, 0);
+                            setTimeout(function(){ window.open('/','_self'); },3000);
+                            function hideform(){
+                                 var form = document.querySelector('[id="caretaker_registrationForm"]');
+                                form.style.display = "none";
+                            }
+                            setTimeout(function(){ hideform(); },100);
+                        </script>
+                    {% else %}
+                        <h4 style="color:red;text-align:center;">&#10060; {{ msg }} &#128533;</h4>
+                    {% endif %}
+                {% endif %}
+            </nav>
+        </header>
+        <form class="login-form" id="caretaker_registrationForm" method="POST" action="/caretaker_registration">
+             <table>
+                <tr>
+                    <td>
+                        <label>Username</label>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" name="username" autocomplete="off" maxlength="30" required>
+                    </td>
+                </tr>
+                 <tr>
+                    <td>
+                        <label for="email">Email Address</label>
+                    </td>
+                    <td>
+                        <input type="email" id="email"  class="form-control" name="email" autocomplete="off" maxlength="50" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="password">Password</label>
+                    </td>
+                    <td>
+                        <input type="password" class="form-control" name="password" id="password" autocomplete="off" maxlength="20" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="confirm_password">Confirm Password</label>
+                    </td>
+                    <td>
+                        <input type="password" class="form-control" name="confirm_password" id="confirm_password" autocomplete="off" maxlength="20" required>
+                        <p id="message"></p>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="locality">Locality</label>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" name="locality" id="locality" autocomplete="off" maxlength="20" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="aid_number">AID Number</label>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" name="aid_number" id="aid_number" pattern="[0-9]{12}" autocomplete="off"
+                               maxlength="12" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="pan_number">PAN Number</label>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" name="pan_number" id="pan_number"
+                               pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}" autocomplete="off" maxlength="10" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="mobile_number">Mobile Number</label>
+                    </td>
+                    <td>
+                        <input type="tel" class="form-control" pattern="[0-9]{10}" name="mobile_number" id="mobile_number" autocomplete="off" maxlength="10" required>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="name">Name</label>
+                    </td>
+                    <td>
+                        <input type="text" class="form-control" name="name" id="name" autocomplete="off" maxlength="20" required>
+                    </td>
+                </tr>
+                 <tr>
+                    <td>
+                        <label for="gender">Gender</label>
+                    </td>
+                    <td>
+                        <select id="gender" name="gender" onchange="validateGender(this);">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="transgender">TransGender</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label>Work</label>
+                    </td>
+                    <td><label>Year(s): Month(s):</label></td><td></td>
+                </tr>
+                 <tr>
+                     <td><label>Experience</label></td>
+                     <td>
+                        <input type="number" class="form-control" name="work_experience_yrs" id="work_experience_years"
+                               onchange="validateYears(this)" autocomplete="off" min="0" max="30" value="0" required>
+                        <input type="number" class="form-control" name="work_experience_mnt" id="work_experience_months"
+                               onchange="validateMonth();" autocomplete="off" min="0" max="12" value="1" required>
+                     </td>
+                     <td></td>
+                 </tr>
+<!--                <tr>-->
+<!--                    <td>-->
+<!--                        <label for="specialization">Specialization</label>-->
+<!--                    </td>-->
+<!--                    <td>-->
+<!--                        <input type="text" class="form-control" name="specialization" id="specialization" autocomplete="off" maxlength="30" required>-->
+<!--                    </td>-->
+<!--                </tr>-->
+                <tr>
+                    <td>
+                        <label for="time_availability">Time Availability</label>
+                    </td>
+                    <td>
+                        <select id="time_availability" name="time_availability">
+                            <option value="Regular Shift (8am - 7pm)">Regular Shift (8am - 7pm)</option>
+                            <option value="Flexible Shift (Custom)">Flexible Shift (Custom)</option>
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <label for="salary_package">Salary Per day</label>
+                    </td>
+                    <td>
+                        <input type="text" style="webkit-appearance:" class="form-control" name="salary_package" id="salary_package"
+                               autocomplete="off" value="200" onchange="validateSalary(this);" min="200" max="3000" required>
+                    </td>
+                </tr>
+            </table>
+            <div style="text-align:center;">
+                <button type="submit" >Register</button><br>
+                <p>Already have an account? <a href="/" style="color:seagreen;">Login Here</a></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Add Bootstrap JS and your custom JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <!-- Same head content as index.html -->
+      <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <title>Login Page &#128421;</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login-style.css') }}">
+    <style>
+    body {
+      font-family: Arial, sans-serif;
+/*      background: url('https://media.npr.org/assets/img/2018/06/22/gettyimages-585093559_wide-40c88245bd0d09ed4a97902d68c7309f3b9f6066-s1100-c50.jpg') center/cover no-repeat, linear-gradient(to bottom, #4CAF50, #2E8B57); */
+      background: url('https://static.vecteezy.com/system/resources/previews/010/520/044/large_2x/care-giving-and-elderly-at-nature-environment-free-vector.jpg') center/cover no-repeat, linear-gradient(to bottom, #4CAF50, #2E8B57);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+</style>
+    <script type="text/javascript">
+        // function preventBack(){
+           // window.history.forward()
+        // };
+        // setTimeout("preventBack()",0);
+        // window.onunload=function(){ null; }
+        // window.onunload = function() {
+        // if(document.cookie != ""){
+          //  location.reload();
+        // } };
+        function preventBack(){
+            if (document.cookie.includes("loggedIn=true")){
+                window.history.forward();
+                // location.reload(true);
+            }
+        };
+        function clearmsg(){
+            ele = document.querySelectorAll("[id*='msg']");
+            for(var i=0;i<ele.length;i++){
+                ele[i].remove();
+            }
+        }
+<!--        if (performance.navigation.type === 2) {-->
+<!--            location.reload(true);-->
+<!--        }-->
+        setTimeout(function(){ clearmsg();},9000);
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+    </script>
+</head>
+<body>
+    <div class="login-container">
+        <h2>&#128421; Log - In</h2>
+        {% if error %}
+            <p id="msg_1" class="error">{{ error }}</p>
+        {% endif %}
+        <form class="login-form" method="POST" action="/login">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" placeholder="Enter your Email address" class="form-control" id="loginEmail" name="loginEmail" required>
+            <label for="loginPassword">Password</label>
+            <input type="password" placeholder="Enter your Password" class="form-control" id="loginPassword" name="loginPassword" required>
+            <button type="submit">Login</button>
+            <p>Don't have an account? <a href="/signup">Sign up here</a></p>
+            <p>Forgot or Reset password ? <a href="/forgot_password">Click here</a></p>
+        </form>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- Same script imports as index.html -->
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+      <!--=============== REMIXICONS ===============-->
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/remixicon.css') }}" crossorigin="">
+      <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+      <!--=============== CSS ===============-->
+      <link rel="stylesheet" href="{{ url_for('static', filename='css/new_login_styles.css') }}">
+       <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+      <title>Login form</title>
+   </head>
+   <body>
+      <div class="login">
+         <img src="{{ url_for('static', filename='login-bg.png') }} " alt="image" class="login__bg">
+
+         <form method="POST" action="/login" class="login__form" style="border:2px solid hsl(0deg 12.82% 11.3% / 70%);">
+            <h1 class="login__title" style="color:green;">Login</h1>
+            {% if error %}
+            <h3 id="msg_1" style="color:red;" class="login__register">{{ error }}</h3>
+            {% endif %}
+            <div class="login__inputs">
+               <div class="login__box" style="border:2px solid hsl(0deg 12.82% 11.3% / 70%);">
+                  <input type="email" placeholder="Email ID" id="loginEmail" name="loginEmail" required="" class="login__input" style="color:black;">
+                  <i class="ri-mail-fill"></i>
+               </div>
+
+               <div class="login__box" style="border:2px solid hsl(0deg 12.82% 11.3% / 70%);">
+                  <input type="password" placeholder="Password" id="loginPassword" name="loginPassword" required="" class="login__input" style="color:black;">
+                  <i class="ri-lock-2-fill"></i>
+               </div>
+            </div>
+            <button type="submit" class="login__button" style="background-color:hsl(108.43deg 63.29% 21.79%);color:hsl(0deg 0% 100%);">Login</button>
+
+            <div class="login__register" style="color:black;">
+               Don't have an account? <a href="/signup" style="color:green;">Register</a>
+            </div>
+         <div class="login__register" style="color:black;">
+               Forgot or Reset password ? <a href="/forgot_password" class="login__forgot" style="color:green;">Forgot Password?</a>
+         </div></form>
+      </div>
+<script type="text/javascript">
+        // function preventBack(){
+           // window.history.forward()
+        // };
+        // setTimeout("preventBack()",0);
+        // window.onunload=function(){ null; }
+        // window.onunload = function() {
+        // if(document.cookie != ""){
+          //  location.reload();
+        // } };
+        function preventBack(){
+            if (document.cookie.includes("loggedIn=true")){
+                window.history.forward();
+                // location.reload(true);
+            }
+        };
+        function clearmsg(){
+            ele = document.querySelectorAll("[id*='msg']");
+            for(var i=0;i<ele.length;i++){
+                ele[i].remove();
+            }
+        }
+<!--        if (performance.navigation.type === 2) {-->
+<!--            location.reload(true);-->
+<!--        }-->
+        setTimeout(function(){ clearmsg();},9000);
+        setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+    </script>
+</body></html>

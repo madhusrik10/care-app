@@ -1,0 +1,123 @@
+/* Add general styles for all views here */
+
+/* Media query for mobile view */
+@media (max-width: 2200px) {
+    /* Styling for all components in mobile view */
+
+    /* Center the buttons and give some space between them */
+    button {
+        display: block;
+        margin: 0 auto;
+        margin-bottom: 10px;
+    }
+
+    header {
+            background-color: #333;
+            color: white;
+            padding: 10px;
+            display: flow-root;
+            justify-content: space-between;
+            font-family: system-ui;
+            background: lightseagreen;
+            border-radius: 7px;
+            margin: 0.5em;
+        }
+    nav ul {
+            list-style: none;
+            display: flex;
+            gap: 20px;
+        }
+
+        .menu-button {
+            font-size: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .profile-button {
+            font-size: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .square-button {
+            width: 300px;
+            height: 300px;
+            border-style: ridge;
+            margin: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            position: relative; /* To make positioning absolute work */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+             transition: box-shadow 0.3s ease;
+        }
+        .square-button:hover {
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); /* Add a different box shadow on hover */
+        }
+
+        .square-button img {
+            max-width: 250px;
+            max-height: 250px;
+            margin-bottom: 10px; /* Add some spacing between the image and the text */
+        }
+
+        .text-at-bottom {
+            position: absolute;
+            bottom: 10px; /* Adjust this value as needed to position the text */
+            font-family: system-ui;
+        }
+
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        h5{
+                color: black;
+            }
+
+        .square-button.customer {
+            background: #efede9;
+        }
+
+        .square-button.caretaker {
+            background: #e7efef;
+        }
+}
+/* Mobile View Styles */
+        @media (max-width: 900px) {
+            h1{
+                font-size: 28px;
+                text-align: center;
+            }
+            h5{
+                color: black;
+            }
+            .menu-button {
+                font-size: 25px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+            .profile-button {
+                font-size: 25px;
+                cursor: pointer;
+                font-weight: bold;
+            }
+            .square-button {
+                width: 290px; /* Adjust the width for mobile view */
+                height: 230px; /* Adjust the height for mobile view */
+            }
+            .square-button img {
+                max-width: 160px; /* Adjust the image size for mobile view */
+                max-height: 160px; /* Adjust the image size for mobile view */
+                margin-bottom: 15px; /* Adjust the spacing for mobile view */
+            }
+            .text-at-bottom {
+                font-size: 23px; /* Adjust the font size for mobile view */
+            }
+        }

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" type="image/x-icon">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/care_request.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <!-- Same head content as index.html -->
+    <style>table tr:nth-child(even){background-color: white;}
+        table tr:nth-child(odd){background-color: white;}
+        .date-container {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .date-container label {
+          margin-right: 10px; /* Adjust the spacing between the label and input */
+        }
+        .loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            text-align: center;
+            line-height: 100vh;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .component {
+            opacity: 0; /* Initially hidden */
+            transform: translateY(20px); /* Initially positioned slightly below */
+            transition: opacity 1s ease-in-out, transform 1s ease-in-out; /* Add transition for transform property */
+        }
+
+        .fade-in {
+            opacity: 1; /* Fully visible */
+            transform: translateY(0); /* Reset position */
+            animation: fadeIn 1s; /* Add animation */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+</style>
+    <script type="text/javascript">
+        function preventBack(){
+             // window.history.forward();
+            if (!document.cookie.includes("loggedIn=true")){
+                // window.location.reload();
+                location.reload(true);
+            }
+        };
+        document.addEventListener("DOMContentLoaded", function() {
+            const components = document.querySelectorAll(".component");
+            components.forEach((component, index) => {
+                setTimeout(() => {
+                    component.classList.add("fade-in");
+                }, 100 * index); // Adjust the delay for each component
+            });
+        });
+        function openNav() {
+              document.getElementById("myNav").style.width = "100%";
+        }
+
+        function closeNav() {
+          document.getElementById("myNav").style.width = "0%";
+        }
+
+    </script>
+</head>
+<body>
+    <p style="display:none;" id="all_requests">{{ requests }}</p>
+
+        <div id="myNav" class="overlay">
+          <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
+          <div class="overlay-content">
+            <a href="/admin_logout">Logout</a>
+            <a href="javascript:void(0)" onclick="closeNav()">Close</a>
+            <a style="font-size:24px; color:grey; cursor:pointer;" onclick="location.reload();" class="fa">&#xf021;</a>
+          </div>
+        </div>
+
+    <div class="care-container care-form dashboard_form">
+        <span style="font-size:25px;cursor:pointer;width: 30px;position: absolute;margin: 25px 0px 0px 6px;" onclick="openNav()">&#9776;</span>
+        <h2>Filtered Records</h2>
+        <table class="component">
+            <tr>
+                <td>Customer mail<input type="text" id="filterCustomerMail" placeholder="Filter Customer Mail"></td>
+                <td>Care Date<input type="text" id="filterCareDate" placeholder="Filter Care Date"></td>
+                </tr>
+            <tr>
+                <td>Care Location<input type="text" id="filterCareLocation" placeholder="Filter Care Location"></td>
+                <td>Care Giver Name<input type="text" id="filterCareGiverName" placeholder="Filter Care Giver Name"></td>
+            </tr>
+            <tr>
+                <td>Record status<input type="text" id="filterRecordStatus" placeholder="Filter Record Status"></td>
+                <td>Care Role<input type="text" id="filterCareRole" placeholder="Filter Care Role"></td>
+            </tr>
+        </table>
+        <p class="component" id="rowCount">Row Count: {{ all_count }}</p>
+        <table class="component" border = 1>
+            <tr>
+               <th style="background-color: #0c76e7d1;">Req No</th>
+               <th style="background-color: #0c76e7d1;">Customer Mail</th>
+               <th style="background-color: #0c76e7d1;">Care Date</th>
+                <th style="background-color: #0c76e7d1;">Care Giving Location</th>
+                <th style="background-color: #0c76e7d1;">Care Giver Name</th>
+               <th style="background-color: #0c76e7d1;">Care Giver salary</th>
+               <th style="background-color: #0c76e7d1;">Contact Number</th>
+               <th style="background-color: #0c76e7d1;">Record Status</th>
+               <th style="background-color: #0c76e7d1;">Care Role</th>
+            </tr>
+        {% if all_requests %}
+
+            {% for value in all_requests %}
+                <tr name="all_requests" style="text-align:center;">
+                    <td> {{ value[0] }} </td>
+                    <td> {{ value[1] }} </td>
+                    <td> {{ value[2] }} </td>
+                    <td> {{ value[3] }} </td>
+                    <td> {{ value[4] }} </td>
+                    <td> {{ value[5] }} </td>
+                    <td> {{ value[6] }} </td>
+                    <td> {{ value[7] }} </td>
+                    <td> {{ value[9] }} </td>
+                </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <p class="component">No <b style="color:blue;">Requested</b> History records found</p>
+            </tr>
+        {% endif %}
+        </table>
+        <p></p>
+        <!-- You can display more request statuses here dynamically based on your data -->
+    </div>
+
+    <script>
+
+<!--    const all_requests = JSON.parse(document.getElementById("all_requests").innerText);-->
+
+<!--    // Old request creation steps start-->
+<!--    setTimeout(function(){document.getElementById("all_requests").remove();},400);-->
+    setTimeout("preventBack()",0);
+        window.onunload=function(){ null; }
+
+         // Get the input elements
+    const filterReqNoInput = document.getElementById('filterReqNo');
+    const filterCustomerMailInput = document.getElementById('filterCustomerMail');
+    const filterCareDateInput = document.getElementById('filterCareDate');
+    const filterCareLocationInput = document.getElementById('filterCareLocation');
+    const filterCareGiverNameInput = document.getElementById('filterCareGiverName');
+    const filterRecordStatusInput = document.getElementById('filterRecordStatus');
+    const filterCareRoleInput = document.getElementById('filterCareRole');
+
+    // Get the table rows
+    const tableRows = document.querySelectorAll('[name="all_requests"]');
+
+    // Attach event listeners to the input fields for filtering
+    filterCustomerMailInput.addEventListener('input', applyFilters);
+    filterCareDateInput.addEventListener('input', applyFilters);
+    filterCareLocationInput.addEventListener('input', applyFilters);
+    filterCareGiverNameInput.addEventListener('input', applyFilters);
+    filterRecordStatusInput.addEventListener('input', applyFilters);
+    filterCareRoleInput.addEventListener('input', applyFilters);
+    const rowCountElement = document.getElementById('rowCount');
+
+    function applyFilters() {
+        const customerMailFilter = filterCustomerMailInput.value.toLowerCase();
+        const careDateFilter = filterCareDateInput.value.toLowerCase();
+        const careLocationFilter = filterCareLocationInput.value.toLowerCase();
+        const careGiverNameFilter = filterCareGiverNameInput.value.toLowerCase();
+        const recordStatusFilter = filterRecordStatusInput.value.toLowerCase();
+        const careRoleFilter = filterCareRoleInput.value.toLowerCase();
+        let visibleRowCount = 0;
+        tableRows.forEach(row => {
+            const rowCustomerMail = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const rowCareDate = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+            const rowCareLocation = row.querySelector('td:nth-child(4)').textContent.toLowerCase();
+            const rowCareGiverName = row.querySelector('td:nth-child(5)').textContent.toLowerCase();
+            const rowRecordStatus = row.querySelector('td:nth-child(8)').textContent.toLowerCase();
+            const rowCareRole = row.querySelector('td:nth-child(9)').textContent.toLowerCase();
+
+            if (
+                rowCustomerMail.includes(customerMailFilter) &&
+                rowCareDate.includes(careDateFilter) &&
+                rowCareLocation.includes(careLocationFilter) &&
+                rowCareGiverName.includes(careGiverNameFilter) &&
+                rowRecordStatus.includes(recordStatusFilter) &&
+                rowCareRole.includes(careRoleFilter)
+            ) {
+                row.style.display = 'table-row';
+                visibleRowCount++;
+            } else {
+                row.style.display = 'none';
+            }
+             rowCountElement.textContent = 'Row Count: '+visibleRowCount;
+        });
+    }
+    </script>
+
+
+</body>
+</html>
